@@ -1,0 +1,37 @@
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import {build} from 'esbuild';
+import {tools} from './core.js';
+import {fileTools} from './files.js';
+import {variants} from './expansion.js';
+import {moreTools} from './engines.mjs';
+const all=[...tools,...fileTools,...variants,...moreTools];
+if(all.length!==500||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
+const files=['index.html','builders.html','research.html','style.css','auth-config.js','core.js','files.js','expansion.js','app.js','account.js','usage.js','theme.js','builders.js','LICENSE'];
+await fs.mkdir('dist',{recursive:true});
+for(const f of files)await fs.copyFile(f,path.join('dist',f));
+await fs.mkdir('dist/vendor',{recursive:true});
+await fs.copyFile('node_modules/pdf-lib/dist/pdf-lib.min.js','dist/vendor/pdf-lib.min.js');
+await fs.copyFile('node_modules/@supabase/supabase-js/dist/umd/supabase.js','dist/vendor/supabase.js');
+await fs.writeFile('dist/catalog.json',JSON.stringify(all.map(({id,name,group})=>({id,name,group}))));
+await build({entryPoints:['engines.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitEngines',outfile:'dist/engines.js',legalComments:'eof'});
+await build({entryPoints:['mini-builder.mjs'],bundle:true,minify:false,platform:'browser',format:'iife',globalName:'MakeKitBuilder',outfile:'dist/builder-bundle.js',legalComments:'eof'});
+const seen=new Set(), notices=[];
+async function walk(p){
+ for(const e of await fs.readdir(p,{withFileTypes:true})){
+  if(!e.isDirectory()||e.name.startsWith('.'))continue;
+  const d=path.join(p,e.name);
+  if(e.name.startsWith('@')){await walk(d);continue;}
+  try{
+   const meta=JSON.parse(await fs.readFile(path.join(d,'package.json'),'utf8')),key=meta.name+'@'+meta.version;
+   if(!seen.has(key)){seen.add(key);const names=(await fs.readdir(d)).filter(n=>/^(licen[sc]e|copying|notice|copyright)(\.|$)/i.test(n));
+    const contents=await Promise.all(names.map(n=>fs.readFile(path.join(d,n),'utf8').catch(()=>'')));
+    notices.push('--- '+key+' · '+(typeof meta.license==='string'?meta.license:JSON.stringify(meta.license)||'see package')+' ---\n'+contents.join('\n\n'));
+   }
+   await walk(path.join(d,'node_modules')).catch(()=>{});
+  }catch{}
+ }
+}
+await walk('node_modules');
+await fs.writeFile('dist/THIRD-PARTY-NOTICES.txt','Bundled libraries and build dependency notices\n\n'+notices.sort().join('\n\n'));
+console.log('Built '+all.length+' direct tools, plus the separate builders.');

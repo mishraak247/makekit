@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@supabase/supabase-js": "2.89.0",
+    "@turf/turf": "7.3.4",
+    "culori": "4.0.2",
+    "date-fns": "4.1.0",
+    "esbuild": "0.27.4",
+    "fflate": "0.8.2",
+    "fraction.js": "5.3.4",
+    "js-tiktoken": "1.0.21",
+    "lodash": "4.17.23",
+    "mathjs": "15.1.0",
+    "pdf-lib": "1.17.1"
+  },
+  "private": true,
+  "name": "makekit",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.cjs && node test-release.mjs"
+  }
+}
