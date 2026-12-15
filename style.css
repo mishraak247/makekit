@@ -33,3 +33,52 @@
 @media(max-width:980px){.top-shell .top:has(.header-query){grid-template-columns:minmax(0,1fr) auto}.top-shell .top:has(.header-query) .header-query{grid-column:1/-1;grid-row:2}.top-shell .top:has(.header-query) nav{grid-row:1;grid-column:2}.top-shell .top nav[aria-label=Generators]{gap:7px}.top-shell .top nav[aria-label=Generators] a{font-size:.78rem}}
 @media(max-width:620px){.top-shell .top:has(nav[aria-label=Generators]){grid-template-columns:1fr;gap:5px}.top-shell .top:has(nav[aria-label=Generators]) nav{grid-row:3;grid-column:1/-1;justify-content:flex-start;overflow:auto;flex-wrap:nowrap;padding:4px 1px 1px}.top-shell .tools-nav nav{grid-row:2!important}.top-shell .top nav[aria-label=Generators] a{font-size:.75rem;min-height:28px}.top-shell .top nav[aria-label=Generators] #builder-nav{display:inline}.top-shell .top .theme-switch select{font-size:.74rem}.top-shell .top nav[aria-label=Generators] a[aria-current=page]{text-decoration:underline}#catalog{scroll-margin-top:137px}.skills-columns .builder-panel:last-child{grid-column:1/-1}}
 @media(min-width:981px){.top-shell .tools-nav:has(.header-query){grid-template-columns:auto minmax(100px,1fr) auto}}
+
+/* Keep the shared navigation in a quiet, floating capsule. */
+.top-shell{background:none;border:0;padding:10px 0 5px;pointer-events:none}
+body .top-shell .top:has(.header-query),body>header.top{
+  display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;
+  gap:12px;width:max-content;max-width:calc(100% - 28px);height:auto;min-height:0;
+  margin:0 auto;padding:5px 6px;border:1px solid #ffffff26;border-radius:999px;
+  background:#191b1a;color:#f7f7f6;box-shadow:0 6px 16px #12171338;
+  pointer-events:auto;color-scheme:dark
+}
+body>header.top{margin-block:12px 4px}
+.top .brand{flex:none;gap:7px;font-size:1rem;padding-right:4px}
+.top .brand-mark,.top-shell .top .brand-mark{width:34px;height:34px;padding:4px;background:#f7f7f4;border-radius:50%}
+body .top-shell .top nav[aria-label],body .top-shell .top nav,body>header.top nav{
+  display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;overflow:visible;padding:0
+}
+body .top-shell .top nav[aria-label] a,body .top-shell .top nav a,body>header.top nav a{
+  display:inline-flex;align-items:center;min-height:36px;padding:0 8px;border-radius:999px;
+  font-size:.8rem;font-weight:600;text-align:center;white-space:nowrap;text-decoration:none;
+}
+.top nav a:hover,.top nav a[aria-current=page]{background:#ffffff20}
+body .top-shell .top .theme-switch select,body>header.top .theme-switch select{
+  min-height:36px;margin:0;padding:0 6px;border:1px solid #ffffff38;border-radius:999px;
+  color:#f7f7f6;background:#292c2a;font-size:.76rem
+}
+body>header.top .theme-switch select{background:#f7f7f4;color:#191b1a;color-scheme:light}
+body .top-shell .top:has(.header-query) .header-query{
+  flex:1 1 250px;width:258px;max-width:300px;min-width:190px;min-height:42px;
+  margin:0;padding:3px 4px 3px 10px;gap:6px;border:0;border-radius:999px;
+  background:#f7f7f4;color:#191b1a;color-scheme:light
+}
+.top .header-query input{color:#191b1a;font-size:16px}
+.top .header-query input::placeholder{color:#535953;opacity:1}
+.top .header-query button{min-height:36px;border-radius:999px;background:#242927;color:#fff}
+.top :is(a,select,button,input):focus-visible{outline:2px solid #a8cdb2;outline-offset:2px}
+.top .header-query :is(input,button):focus-visible{outline:2px solid #376846;outline-offset:0}
+@media(max-width:790px){
+  body .top-shell .top:has(.header-query){flex-wrap:wrap;gap:4px 8px;justify-content:center;border-radius:24px;padding:5px 7px 6px}
+  body .top-shell .top:has(.header-query) .header-query{flex-basis:100%;max-width:none;width:100%}
+  #catalog{scroll-margin-top:125px}
+}
+@media(max-width:540px){
+  .top-shell{padding-top:6px}
+  body .top-shell .top:has(.header-query){width:calc(100% - 16px);max-width:440px}
+  body .top-shell .top nav[aria-label],body .top-shell .top nav{flex-basis:100%;gap:2px 4px}
+  body .top-shell .top nav[aria-label] a,body .top-shell .top nav a{min-height:40px;padding:0 4px;font-size:.76rem}
+  body .top-shell .top .theme-switch select{min-height:40px}
+  #catalog{scroll-margin-top:170px}
+}
