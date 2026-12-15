@@ -38,8 +38,18 @@
       const p=create(),host=document.querySelector('dialog[open]')||document.body;
       if(!p.hidden&&p.parentNode===host)return;
       returnFocus=trigger;
-      host.append(announce,p);p.hidden=false;
-      if(typeof p.showPopover==='function'&&!p.matches(':popover-open'))p.showPopover();
+      const head=host.querySelector('.dialog-head');
+      const inTool=Boolean(head);
+      p.classList.toggle('support-in-tool',inTool);
+      if(inTool){
+       p.removeAttribute('popover');
+       head.after(p,announce);
+      }else{
+       if(typeof p.showPopover==='function')p.setAttribute('popover','manual');
+       host.append(announce,p);
+      }
+      p.hidden=false;
+      if(!inTool&&typeof p.showPopover==='function'&&!p.matches(':popover-open'))p.showPopover();
       requestAnimationFrame(()=>{if(!p.hidden)announce.textContent='Optional MakeKit support links available. Dismiss with Not now or Escape.';});
     });
    },hide

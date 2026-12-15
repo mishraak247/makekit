@@ -150,6 +150,12 @@ footer>.brand-rights{flex:1 1 230px}
   border-radius:16px;box-shadow:0 12px 32px #17100c47;animation:makekit-support-in .2s ease-out both;
 }
 .support-nudge.support-popover[hidden]{display:none}
+.support-nudge.support-popover.support-in-tool{
+  position:static;inset:auto;width:100%;max-height:none;overflow:visible;z-index:auto;
+  margin:10px 0;padding:9px 11px;box-shadow:none;gap:4px 8px;
+}
+.support-in-tool p{font-size:.8rem}
+
 .support-popover strong{font-size:1rem;line-height:1.25}
 .support-popover p,.support-popover .actions{grid-column:1/-1;margin:0}
 .support-popover .actions{gap:12px}
