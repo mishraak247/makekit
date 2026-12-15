@@ -1,0 +1,23 @@
+.ask-main{padding-bottom:18px}
+.ask-intro{margin-top:14px;padding:clamp(21px,5vw,45px);background:radial-gradient(ellipse at 85% 0,#b57d4b3d,transparent 62%),var(--hero-bg);color:var(--hero-text);border:1px solid #ead2bd36;border-radius:28px;box-shadow:var(--stone-shadow)}
+.ask-intro h1{max-width:760px;margin:.17em 0;font:normal clamp(2.6rem,7vw,5rem)/1 Georgia,serif;letter-spacing:-.06em}
+.ask-intro p{color:var(--hero-faint);margin:.55rem 0}
+.ask-intro .eyebrow{color:var(--hero-art)}
+.ask-mode{display:inline-block;border:1px solid #efd6c15a;border-radius:999px;padding:4px 10px;font-size:.8rem;color:var(--hero-faint)}
+.ask-panel{margin-top:15px;padding:clamp(15px,3vw,27px)}
+.ask-panel label{display:block;font-weight:750;margin-bottom:5px}
+.ask-panel textarea{width:100%;min-width:0;min-height:85px;font-size:16px;background:var(--surface-in)}
+.ask-hint{font-size:.86rem;color:var(--muted);margin:6px 0}
+.ask-hint:empty{display:none}
+.ask-actions,.ask-examples{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
+.ask-panel button{border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;min-height:44px;padding:6px 11px}
+.ask-panel #ask-submit{background:var(--fern);color:var(--paper)}
+.ask-examples button{font-size:.82rem}
+.ask-matches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask-result{padding:12px;min-width:0;background:var(--surface-in);color:var(--ink);border:1px solid var(--line);border-radius:14px;display:grid;gap:3px;overflow-wrap:anywhere;text-decoration:none}
+.ask-result:hover{background:var(--hover)}
+.ask-result small,.ask-result span{font-size:.85rem;color:var(--muted)}
+.ask-result strong{font-size:1rem;line-height:1.25}
+.ask-ai,.ask-details{border-top:1px solid var(--line);margin-top:12px;padding-top:9px}.ask-ai h3{margin:0}.ask-ai p{margin:.4rem 0}.ask-ai #ask-answer{white-space:pre-wrap;overflow-wrap:anywhere}
+.ask-panel [hidden]{display:none!important}
+@media(max-width:575px){.ask-matches{grid-template-columns:1fr}.ask-intro h1{line-height:1.04}}

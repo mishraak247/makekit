@@ -31,7 +31,7 @@ const newPacks=[['daily-next','MakeKitDailyNext',dailyNextTools],['doc-next','Ma
 const newTools=newPacks.flatMap(([, , items])=>items);
 const all=[...tools,...fileTools,...variants,...moreTools,...tokenTools,...extraTools,...commonTools,...docTools,...dataTools,...mediaTools,...everydayTools,...newTools,...videoLinkTools];
 if(all.length!==1018||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
-const files=['index.html','video-download.html','video-download.css','repos.html','repos.css','repos.js','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
+const files=['index.html','assistant.html','assistant.css','video-download.html','video-download.css','repos.html','repos.css','repos.js','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
 await fs.mkdir('dist',{recursive:true});
 for(const f of files)await fs.copyFile(f,path.join('dist',f));
 await fs.mkdir('dist/vendor',{recursive:true});
@@ -57,6 +57,7 @@ await build({entryPoints:['extras.mjs'],bundle:true,minify:true,platform:'browse
 await build({entryPoints:['common.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitCommon',outfile:'dist/common.js',legalComments:'eof'});
 for(const [entry,out,globalName] of [['doc-lab.mjs','doc-lab.js','MakeKitDocumentLab'],['data-lab.mjs','data-lab.js','MakeKitDataLab'],['media-lab.mjs','media-lab.js','MakeKitMediaLab'],['everyday-lab.mjs','everyday-lab.js','MakeKitEverydayLab'],['skills-generator.mjs','skills-engine.js','MakeKitSkillEngine'],['custom-tools.mjs','custom-tools.js','MakeKitCommunity']])await build({entryPoints:[entry],bundle:true,minify:true,platform:'browser',format:'iife',globalName,outfile:'dist/'+out,legalComments:'eof'});
 for(const [entry,globalName] of newPacks)await build({entryPoints:[entry+'.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName,outfile:'dist/'+entry+'.js',legalComments:'eof'});
+await build({entryPoints:['assistant-ui.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',outfile:'dist/assistant-ui.js',legalComments:'eof'});
 await build({entryPoints:['video-download-ui.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',outfile:'dist/video-download.js',legalComments:'eof'});
 await build({entryPoints:['workbench-ui.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',outfile:'dist/workbench.js',legalComments:'eof'});
 await build({entryPoints:['exports.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitExports',outfile:'dist/exports.js',legalComments:'eof'});
