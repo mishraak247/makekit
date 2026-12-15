@@ -14,6 +14,86 @@ let matches=[],displayed=0,runController=null;
 const lookup=t=>[t.name,t.group,sub(t),t.provider||'',t.hint||'',t.aliases||'',/jpeg/i.test(t.name)?'jpg':''].join(' ').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
 const categoryCount=name=>name==='All'?all.length:all.filter(t=>t.group===name).length;
 function button(label,fn,active){const b=make('button',label);b.type='button';if(active!==undefined)b.setAttribute('aria-pressed',String(active));b.addEventListener('click',fn);return b}
+const PIN_KEY='makekit:pinned-tools:v1',PIN_PREVIEW=15;
+let pinExpanded=false,pinSaved=true,pinNeedsRender=false;
+function readPins(){
+  try{
+    const data=JSON.parse(window.localStorage.getItem(PIN_KEY)||'[]');
+    return new Set(Array.isArray(data)?data.filter(x=>typeof x==='string'&&x.length>0):[]);
+  }catch{return null;}
+}
+let pinned=readPins()||new Set();
+function persistPins(){
+  try{window.localStorage.setItem(PIN_KEY,JSON.stringify([...pinned]));pinSaved=true;}
+  catch{pinSaved=false;}
+}
+function setPinButton(b,t){
+  const pressed=pinned.has(t.id);
+  b.setAttribute('aria-pressed',String(pressed));
+  b.title=pressed?'Unpin '+t.name:'Pin '+t.name;
+  b.firstChild.textContent=pressed?'★':'☆';
+}
+function pinButton(t){
+  const b=button('',()=>togglePin(t));
+  b.className='pin-toggle';b.dataset.pinTool=t.id;
+  b.setAttribute('aria-label','Pin '+t.name);
+  const icon=make('span','☆');icon.setAttribute('aria-hidden','true');b.append(icon);
+  setPinButton(b,t);return b;
+}
+function renderPins(){
+  if($('detail').open){pinNeedsRender=true;return;}
+  pinNeedsRender=false;
+  const tray=$('pinned-tools'),list=$('pin-items'),more=$('pin-more');
+  const ordered=new Set([...MakeKitUsage.recentTools().filter(id=>pinned.has(id)),...pinned]);
+  const available=[...ordered].map(id=>byId.get(id)).filter(Boolean);
+  const active=list.contains(document.activeElement)?document.activeElement:null;
+  const position=active?[...list.children].indexOf(active.closest('.pin-tile')):-1;
+  const activeId=active?.closest('.pin-tile')?.dataset.pinnedId,wasPin=active?.classList.contains('pin-toggle');
+  const focusedMore=document.activeElement===more;
+  tray.hidden=!available.length;$('pin-count').textContent=String(available.length);
+  if(available.length<=PIN_PREVIEW)pinExpanded=false;
+  more.hidden=available.length<=PIN_PREVIEW;
+  more.textContent=pinExpanded?'Show fewer':'Show all '+available.length;
+  more.setAttribute('aria-expanded',String(pinExpanded));
+  const tiles=(pinExpanded?available:available.slice(0,PIN_PREVIEW)).map(t=>{
+    const row=make('div','');row.className='pin-tile';row.dataset.pinnedId=t.id;
+    const open=button(t.name,()=>show(t));open.className='pin-open';row.append(open,pinButton(t));return row;
+  });
+  list.replaceChildren(...tiles);
+  if(active){
+    const row=tiles.find(x=>x.dataset.pinnedId===activeId)||tiles[Math.min(position,tiles.length-1)];
+    if(row)row.querySelector(wasPin?'.pin-toggle':'.pin-open').focus({preventScroll:true});
+    else $('search').focus({preventScroll:true});
+  }else if(focusedMore&&more.hidden){
+    (available.length?$('pin-heading'):$('search')).focus({preventScroll:true});
+  }
+}
+function refreshCardPins(){
+  for(const b of $('cards').querySelectorAll('[data-pin-tool]')){
+    const t=byId.get(b.dataset.pinTool);if(t)setPinButton(b,t);
+  }
+}
+function togglePin(t){
+  if(!byId.has(t.id))return;
+  // Resolve against the latest stored list instead of dropping pins set in another tab.
+  if(pinSaved){const latest=readPins();if(latest)pinned=latest;}
+  const removing=pinned.has(t.id);
+  if(removing)pinned.delete(t.id);else pinned.add(t.id);
+  persistPins();refreshCardPins();renderPins();
+  $('pin-status').textContent=(removing?'Unpinned ':'Pinned ')+t.name+'.'+(pinSaved?'':' Changes are only saved for this session because browser storage is unavailable.');
+}
+$('pin-more').addEventListener('click',()=>{
+  pinExpanded=!pinExpanded;renderPins();
+  // Keep the switch in view if reducing a very large tray.
+  $('pin-more').focus({preventScroll:false});
+});
+window.addEventListener('makekit:recent-tools',renderPins);
+window.addEventListener('storage',e=>{
+  if(e.key===MakeKitUsage.recentKey){renderPins();return;}
+  if(e.key!==PIN_KEY&&e.key!==null)return;
+  const latest=readPins();if(!latest)return;
+  pinned=latest;pinSaved=true;refreshCardPins();renderPins();
+});
 function render(){
   const term=$('search').value.trim().normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().split(/\s+/).filter(Boolean), kind=$('kind').value;
   const listed=all.filter(t=>(kind==='all'||kind==='files'&&t.file||kind==='conversions'&&t.group==='Quick conversions')&&term.every(w=>lookup(t).includes(w)));
@@ -26,6 +106,7 @@ function render(){
   displayed=0;
   $('cards').replaceChildren();
   appendBatch();
+  renderPins();
 }
 function appendBatch(){
   const next=matches.slice(displayed,displayed+PAGE_SIZE);
@@ -33,7 +114,7 @@ function appendBatch(){
     const fragment=document.createDocumentFragment();
     for(const t of next){
       const b=button('',()=>show(t));b.className='card';b.dataset.kind='tool';b.append(make('strong',t.name),make('small',t.group+' / '+sub(t)));
-      const tag=make('span',t.provider||(t.file?'File tool':'Local tool'));tag.className='badge';b.append(tag);fragment.append(b);
+      const tag=make('span',t.provider||(t.file?'File tool':'Local tool'));tag.className='badge';b.append(tag);const tile=make('div','');tile.className='catalog-tile';tile.append(b,pinButton(t));fragment.append(tile);
     }
     $('cards').append(fragment);
     displayed+=next.length;
@@ -86,7 +167,7 @@ $('sort').addEventListener('change',()=>{render();});
 $('kind').addEventListener('change',()=>{state.category='All';state.sub='All';render()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!$('detail').open&&$('support')?.hidden!==false){e.preventDefault();$('search').focus()}});
 $('d-close').addEventListener('click',()=>$('detail').close());
-$('detail').addEventListener('close',()=>{runController?.abort();state.revision++;clear();MakeKitUsage.hide();$('files').value='';$('input').value='';MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;});
+$('detail').addEventListener('close',()=>{if(pinNeedsRender)renderPins();runController?.abort();state.revision++;clear();MakeKitUsage.hide();$('files').value='';$('input').value='';MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;});
 $('sample').addEventListener('click',()=>{$('input').value=state.tool.example||'';if(state.tool.paired)$('parameter2').value=state.tool.example2||'';$('input').focus()});
 $('files').addEventListener('change',()=>{$('files-list').textContent=[...$('files').files].map(x=>x.name).join(' · ')});
 $('form').addEventListener('submit',async e=>{
@@ -102,7 +183,7 @@ $('form').addEventListener('submit',async e=>{
     if(controller.signal.aborted||state.revision!==token)return;
     const x=await (t.file?op.run(files,v,{signal:controller.signal}):op.run(v,$('parameter2').value));
     if(state.revision!==token)return;
-    MakeKitUsage.record();
+    MakeKitUsage.record(t.id);
     if(x&&typeof x==='object'&&x.blob instanceof Blob){
       MakeKitFiles.set('result',$('download'),$('shared-output'),x.blob,x.name);$('saved-actions').hidden=false;if(x.preview){$('qr-preview').src=$('download').href;$('qr-preview').hidden=false;}
       $('result-state').textContent=x.message||'Result ready to save.';
@@ -115,7 +196,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 
 const packaged=location.protocol==='chrome-extension:';
 $('edge-actions').hidden=packaged;
-$('remove-private').addEventListener('click',()=>{if(!state.tool?.private)return;const t=state.tool;try{MakeKitCommunity.deletePrivate(t.spec);byId.delete(t.id);const i=all.indexOf(t);if(i>=0)all.splice(i,1);$('detail').close();if(!categoryCount(state.category))state.category='All';render();}catch{$('result-state').textContent='Could not remove this tool from your browser.';}});
+$('remove-private').addEventListener('click',()=>{if(!state.tool?.private)return;const t=state.tool;try{MakeKitCommunity.deletePrivate(t.spec);byId.delete(t.id);if(pinSaved){const latest=readPins();if(latest)pinned=latest;}if(pinned.delete(t.id))persistPins();const i=all.indexOf(t);if(i>=0)all.splice(i,1);$('detail').close();if(!categoryCount(state.category))state.category='All';render();}catch{$('result-state').textContent='Could not remove this tool from your browser.';}});
 $('builder-nav').hidden=packaged;
 $('builder-banner').hidden=packaged;
 $('tool-edge').addEventListener('click',async()=>{const current=state.tool;$('tool-edge').disabled=true;try{await loadMakeKitScript('exports.js');const file=await MakeKitExports.download(current.maker?{kind:'custom-edge',spec:current.spec}:{kind:'tool-edge',id:current.id});if(state.tool!==current||!$('detail').open)return;MakeKitFiles.mount($('extension-ready'),file.blob,file.name);$('result-state').textContent='ZIP ready. Tap Save ZIP, then follow the desktop Edge instructions.';}catch(e){$('result-state').textContent=e.message;$('result-state').className='error';}finally{$('tool-edge').disabled=false;}});

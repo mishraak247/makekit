@@ -224,3 +224,20 @@ footer>.brand-rights{flex:1 1 230px}
 .workspace-card-arrow{width:28px;height:28px;border-radius:50%;color:var(--ink);background:var(--quiet-bg);font-size:1.15rem}
 @media(max-width:575px){.workspace-cards{grid-template-columns:minmax(0,1fr);gap:8px}.recommendation-panel .workspace-card{min-height:87px;padding:10px;gap:8px}.workspace-card-icon{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.recommendation-panel .workspace-card{transition:none}}
+
+/* Quick access to a visitor's local pins, independent of catalog filters. */
+.pinned-tools{margin:18px 0 26px;padding:clamp(14px,2vw,24px);border:1px solid var(--line);background:var(--quiet-bg,var(--paper));border-radius:var(--round)}
+.pin-tray-head{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:13px}
+.pin-tray-head h2{margin:1px 0 0}.pin-tray-head p{margin:0}
+#pin-count{font-size:.78rem;font-weight:650;color:var(--muted);vertical-align:middle;margin-left:.22em}
+#pin-more,.pin-toggle{border:1px solid var(--line);color:var(--ink);background:var(--paper);border-radius:10px;min-height:44px}
+#pin-more{padding:6px 12px;font-size:.85rem}
+.pin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.pin-tile{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:stretch;gap:3px;min-width:0;border:1px solid var(--line);background:var(--stone-glass,var(--paper));border-radius:12px;padding:3px}
+.pin-open{background:transparent;border:0;text-align:left;color:var(--ink);padding:5px 8px;min-height:44px;overflow-wrap:anywhere;text-wrap:pretty;border-radius:8px;font-weight:620;font-size:.88rem}
+.pin-open:hover,#pin-more:hover,.pin-toggle:hover{background:var(--hover,var(--quiet-bg))}
+.pin-toggle{display:grid;place-items:center;width:44px;min-width:44px;min-height:44px;font-size:1.35rem;line-height:1}
+.pin-toggle[aria-pressed=true]{background:var(--select-bg,var(--quiet-bg));color:var(--ink)}
+.catalog-tile{position:relative;min-width:0;display:grid}
+.catalog-tile .card{width:100%;min-width:0;padding-right:54px}
+.catalog-tile .pin-toggle{position:absolute;top:7px;right:7px}

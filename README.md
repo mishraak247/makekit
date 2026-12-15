@@ -10,6 +10,8 @@ New document conversions: export an XLSX worksheet to CSV, extract text from a m
 
 The 16-tool release adds local document OCR and visual comparison, typed workbook export, developer input checks, creator downloads, private calendar and contact conversion, and printable label sheets. Run the optional document-browser regressions with `MAKEKIT_TEST_CHROMIUM=chromium node documents-batch.browser-test.mjs` after building.
 
+Pin tools with the star beside each catalog card. The first 15 appear above the library; Show all reveals the full list. Recently run favorites appear first. There is no fixed pin limit, and pins are stored on this browser only.
+
 ## Run locally
 
 1. Open the ready-built dist/index.html on a recent desktop browser, or run a small local HTTP server from dist (recommended for browser APIs such as SHA-256/UUID).

@@ -1,6 +1,21 @@
 'use strict';
 (function(){
  let panel,announce,returnFocus,revision=0;
+ const recentKey='makekit:recent-tools:v1';let temporary=[];
+ const recentTools=()=>{
+  try{
+   const ids=JSON.parse(window.localStorage.getItem(recentKey)||'[]');
+   return [...new Set([...temporary,...(Array.isArray(ids)?ids:[])].filter(x=>typeof x==='string'&&x.length))];
+  }catch{return temporary.slice();}
+ };
+ function markRecent(id){
+  if(typeof id!=='string'||!id)return;
+  const list=recentTools();if(list[0]===id)return;
+  const next=[id,...list.filter(x=>x!==id)];
+  try{window.localStorage.setItem(recentKey,JSON.stringify(next));temporary=[];}
+  catch{temporary=next;}
+  window.dispatchEvent(new Event('makekit:recent-tools'));
+ }
  const hide=()=>{
   revision++;
   if(!panel||panel.hidden)return;
@@ -30,7 +45,9 @@
   if(e.key==='Escape'&&panel&&!panel.hidden){e.preventDefault();e.stopPropagation();hide();}
  },true);
  window.MakeKitUsage={
-   record(){
+   recentKey,recentTools,
+   record(toolId){
+    markRecent(toolId);
     if(location.protocol==='chrome-extension:'||location.protocol==='file:')return;
     const token=++revision,trigger=document.activeElement;
     queueMicrotask(()=>{

@@ -17,7 +17,7 @@ $('form').addEventListener('submit',async e=>{
   if(c.signal.aborted)return;
   window.MakeKitFiles.set('video-link',$('save'),$('share'),x.blob,x.name);
   $('result').hidden=false;$('status').textContent='Ready to save · '+x.name+' · '+amount(x.size);
-  window.MakeKitUsage?.record();
+  window.MakeKitUsage?.record('direct-video-download');
  }catch(e){$('status').textContent=c.signal.aborted?c.signal.reason==='timeout'?'The host took too long. Try again or use its own download option.':'Download cancelled.':e.message;}
  finally{clearTimeout(clock);active=null;$('cancel').hidden=true;$('run').disabled=false;$('sample').disabled=false;$('link').disabled=false;}
 });
