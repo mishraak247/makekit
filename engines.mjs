@@ -215,11 +215,6 @@ for(const [sub,n,e,x] of geos)j('GeoJSON & maps',sub,n,'Turf.js',e,(...v)=>{
   return x(...v);
 },'Enter a JSON array as shown. Coordinate pairs are longitude, then latitude. Distances default to kilometers.');
 
-import { Tiktoken } from 'js-tiktoken/lite';
-import eCl from 'js-tiktoken/ranks/cl100k_base';
-import eO from 'js-tiktoken/ranks/o200k_base';
-const cache={};
-const tokenizer=key=>{if(!['cl100k','o200k'].includes(key))throw Error('Choose cl100k or o200k.');return cache[key]??=(new Tiktoken(key==='cl100k'?eCl:eO));};
 const sample='MakeKit studies how documentation becomes a useful tool. Good evidence makes a useful tool.';
 const sampleB='Good documentation makes a useful tool and supports reproducible research.';
 const wt=s=>typeof s==='string'?(s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]):[];
@@ -231,25 +226,7 @@ const ratio=(a,b)=>b?a/b:0;
 const termCount=s=>{const m=new Map();for(const w of words2(s))m.set(w,(m.get(w)||0)+1);return m};
 const pairsAI=(s,n)=>{const w=words2(s);if(!Number.isInteger(n)||n<1||n>12)throw Error('N-gram size must be 1–12.');return w.slice(0,Math.max(0,w.length-n+1)).map((_,i)=>w.slice(i,i+n).join(' '))};
 const editDist=(a,b)=>{const x=[...capped(a)],y=[...capped(b)];if(x.length*y.length>2e6)throw Error('Use shorter strings for edit distance.');let p=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){const q=[i];for(let j=1;j<=y.length;j++)q[j]=Math.min(q[j-1]+1,p[j]+1,p[j-1]+Number(x[i-1]!==y[j-1]));p=q;}return p[y.length];};
-const tokenize=(s,key)=>tokenizer(key).encode(capped(s),[],'all');
-function chunk(s,max,overlap,key){
-  if(!Number.isInteger(max)||max<16||max>4096||!Number.isInteger(overlap)||overlap<0||overlap>=max||overlap>512)throw Error('Use 16–4096 tokens per chunk and overlap 0–512, less than chunk size.');
-  const tok=tokenizer(key),ids=tokenize(s,key),out=[];
-  for(let p=0;p<ids.length;p+=max-overlap){out.push(tok.decode(ids.slice(p,p+max)));if(out.length>200)throw Error('More than 200 chunks: raise the chunk size.');if(p+max>=ids.length)break;}
-  return out;
-}
 const aiTools=[
-['Tokenization','Count cl100k text tokens','js-tiktoken',[sample],s=>tokenize(s,'cl100k').length],
-['Tokenization','Count o200k text tokens','js-tiktoken',[sample],s=>tokenize(s,'o200k').length],
-['Tokenization','Encode text to cl100k IDs','js-tiktoken',[sample],s=>tokenize(s,'cl100k')],
-['Tokenization','Encode text to o200k IDs','js-tiktoken',[sample],s=>tokenize(s,'o200k')],
-['Tokenization','Decode cl100k token IDs','js-tiktoken',[[9906,0]],a=>tokenizer('cl100k').decode(arr(a))],
-['Tokenization','Decode o200k token IDs','js-tiktoken',[[13225,0]],a=>tokenizer('o200k').decode(arr(a))],
-['Tokenization','Split text into overlapping token chunks','js-tiktoken',[sample,16,4,'o200k'],chunk],
-['Tokenization','Trim text to token budget','js-tiktoken',[sample,12,'o200k'],(s,n,k)=>{if(!Number.isInteger(n)||n<0||n>10000)throw Error('Enter a token budget from 0 to 10,000.');return tokenizer(k).decode(tokenize(s,k).slice(0,n));}],
-['Tokenization','Compare tokenizer lengths','js-tiktoken',[sample],s=>({cl100k:tokenize(s,'cl100k').length,o200k:tokenize(s,'o200k').length})],
-['Tokenization','Calculate remaining context budget','js-tiktoken',[sample,128000,2048,'o200k'],(s,n,reserve,k)=>{if(![n,reserve].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('Use nonnegative integers for context and reserved output.');const input=tokenize(s,k).length;return {estimatedInputTokens:input,reservedOutput:reserve,remaining:n-reserve-input,excludesMessageOverhead:true};}],
-['Tokenization','Estimate token charges','js-tiktoken',[sample,350,2,8,'o200k'],(s,n,inputRate,outputRate,k)=>{if(![n,inputRate,outputRate].every(x=>Number.isFinite(x)&&x>=0))throw Error('Use nonnegative output tokens and rates per million.');const input=tokenize(s,k).length;return {inputTokens:input,outputTokens:n,estimatedCharge:(input*inputRate+n*outputRate)/1e6,currency:'same as input rates; no taxes or extras'};}],
 ['Text comparison','Exact text equality','MakeKit',[sample,sample],(a,b)=>capped(a)===capped(b)],
 ['Text comparison','Case-insensitive equality','MakeKit',['MakeKit','makekit'],(a,b)=>capped(a).toLowerCase()===capped(b).toLowerCase()],
 ['Text comparison','Levenshtein edit distance','MakeKit',['evidence','evident'],editDist],
@@ -276,4 +253,4 @@ const aiTools=[
 ['Output review','Exact match rate for evaluation set','MakeKit',[['Paris','Tokyo','Ottawa'],['Paris','tokyo','Ottawa']],(a,b)=>{if(!arr(a).length||a.length!==arr(b).length||![...a,...b].every(x=>typeof x==='string'))throw Error('Use two equal nonempty string arrays.');const mismatches=a.flatMap((x,i)=>x===b[i]?[]:[i+1]);return {total:a.length,mismatches,exactMatchRate:1-mismatches.length/a.length};}]
 ];
 for(const [sub,n,provider,e,x] of aiTools)j('AI utilities',sub,n,provider,e,x,'Enter JSON inputs as shown. Processing stays in your browser; no model is contacted.');
-if(moreTools.length!==300)throw Error('Expected 300 open-source-backed and direct utility entries; got '+moreTools.length);
+if(moreTools.length!==289)throw Error('Expected 289 tools in this module; got '+moreTools.length);

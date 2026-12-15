@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {unzipSync,strFromU8} from 'fflate';
-import {moreTools} from './engines.mjs';
+import {moreTools as mainTools} from './engines.mjs';
+import {tokenTools} from './token-tools.mjs';
+import {extraTools} from './extras.mjs';
+const moreTools=[...mainTools,...tokenTools];
 import {runPipeline,valid,miniHTML,skill} from './mini-builder.mjs';
 import {buildExport} from './exports.mjs';
 assert.equal(moreTools.length,300);
@@ -15,6 +18,13 @@ assert.equal(runPipeline('b\nA\nb',['unique','lower','sort']),'a\nb');
 assert.throws(()=>valid({name:'bad',steps:['eval']}));
 assert.match(miniHTML({name:'<img src=x>',steps:['trim']}),/&lt;img src=x&gt;/);
 assert.match(skill('review-files','Review selected files','Open a file\nCheck its source'),/name: review-files/);
+const efind=id=>extraTools.find(t=>t.id==='new-'+id);
+assert.equal(extraTools.length,16);
+for(const tool of extraTools.filter(t=>!t.file&&t.id!=='new-qr'))assert.ok(String(await tool.run(tool.example,tool.example2||'')).length,tool.name);
+assert.equal(efind('miles-km').run('1 mi'),'1.609344 km');
+assert.match(efind('tip-split').run('1 0 3'),/1 people pay 0.34; 2 pay 0.33/);
+assert.equal(efind('json-diff').run('{"z":1,"a":0}','{"a":0,"z":1}'),'Same JSON values; object key order ignored.');
+assert.throws(()=>efind('yaml-json').run('a: &a [x]\nb: *a'));
 const spec={name:'Clean List',steps:['trim','unique']};
 const html=await buildExport({kind:'standalone',spec});
 assert.match(html.data,/Clean List/);
@@ -33,4 +43,4 @@ for(const page of ['index.html','builders.html','research.html']){
  const source=await fs.readFile('dist/'+page,'utf8');
  assert.ok(!/supabase|sign in|signup|sign-up|account is required/i.test(source),page);
 }
-console.log('PASS: 300 additional tools, builders and no-account downloadable HTML and Edge ZIPs.');
+console.log('PASS: 300 additional tools, 16 shortlist entries validated where available without canvas, builders and no-account downloadable HTML and Edge ZIPs.');

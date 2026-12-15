@@ -1,0 +1,18 @@
+'use strict';
+(function(){
+  const loaded=new Map();
+  const allow=new Set(['engines.js','token-tools.js','extras.js','exports.js','vendor/pdf-lib.min.js']);
+  window.loadMakeKitScript=name=>{
+    if(!allow.has(name))return Promise.reject(Error('Unknown tool module.'));
+    if(!loaded.has(name)){
+      const task=new Promise((resolve,reject)=>{
+        const s=document.createElement('script');s.src=new URL(name,location.href).href;s.async=true;
+        s.addEventListener('load',()=>resolve(),{once:true});
+        s.addEventListener('error',()=>{s.remove();reject(Error('Could not load that tool. Check your connection and retry.'));},{once:true});
+        document.head.append(s);
+      });
+      loaded.set(name,task);task.catch(()=>loaded.delete(name));
+    }
+    return loaded.get(name);
+  };
+})();
