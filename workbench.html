@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Get a batch of photos or a messy spreadsheet ready in one private workspace.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Workbench · MakeKit</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="workbench.css">
+<script defer src="theme.js"></script><script defer src="usage.js"></script><script defer src="workbench.js"></script>
+</head>
+<body>
+<a class="skip" href="#workbench">Skip to Workbench</a>
+<div class="top-shell"><header class="top">
+<a class="brand" href="./" aria-label="MakeKit home"><img class="brand-mark" src="logo.svg" width="39" height="39" alt=""> MakeKit</a>
+<nav aria-label="Workspace"><a href="./#catalog">All tools</a><a href="workbench.html" aria-current="page">Workbench</a><a href="jobs.html">Job Search</a><label class="theme-switch"><span class="sr">Color theme</span><select data-theme-picker aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></nav>
+<form class="query header-query" role="search" action="./" method="get"><label class="sr" for="workbench-search">Search all tools</label><span aria-hidden="true">⌕</span><input id="workbench-search" type="search" name="q" placeholder="Search all tools…" enterkeyhint="search"><button type="submit">Find</button></form>
+</header></div>
+<main id="workbench" class="wb">
+<section class="wb-hero"><div><p class="eyebrow">MAKEKIT WORKBENCH</p><h1>Finish the whole job.</h1><p>Preview your changes, export the result, and save the steps for next time. No sign-in or file uploads.</p></div><p class="wb-local">● Runs on this device</p></section>
+<div class="wb-choices" aria-label="Choose a Workbench kit">
+<button type="button" class="wb-choice" data-kit="creator" aria-pressed="true" aria-controls="creator-panel"><span class="eyebrow">01 · IMAGES</span><strong>Creator Pack</strong><span>Resize, convert and rename a batch of photos.</span></button>
+<button type="button" class="wb-choice" data-kit="csv" aria-pressed="false" aria-controls="csv-panel"><span class="eyebrow">02 · SPREADSHEETS</span><strong>CSV Rescue</strong><span>Clean up a table and see exactly what changed.</span></button>
+</div>
+<section class="wb-panel builder-panel" id="creator-panel" aria-labelledby="creator-title">
+<header class="wb-panel-head"><div><p class="eyebrow">CREATOR PACK</p><h2 id="creator-title">Get photos ready to share</h2></div><button id="creator-sample" type="button" class="wb-soft">Try sample photos</button></header>
+<form id="creator-form">
+<div class="wb-drop" id="creator-drop"><label for="creator-files">Choose photos <span>or drop them here</span></label><input id="creator-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp" multiple aria-describedby="creator-note"><p id="creator-note">Up to 30 photos. Animated images export as a single still.</p><p id="creator-selection" role="status"></p></div>
+<fieldset><legend>Output settings</legend><div class="wb-fields">
+<label>Max width (px)<input name="maxWidth" type="number" inputmode="numeric" value="1600" min="1" max="4096" required></label>
+<label>Max height (px)<input name="maxHeight" type="number" inputmode="numeric" value="1600" min="1" max="4096" required></label>
+<label>Format<select name="format"><option value="jpeg">JPEG</option><option value="webp">WebP</option><option value="png">PNG</option></select></label>
+<label>Quality (%)<input name="quality" type="number" inputmode="numeric" value="85" min="10" max="100" required></label>
+<label>Name prefix<input name="prefix" value="image" maxlength="48" required></label>
+</div><p class="wb-hint">Keeps the aspect ratio and never enlarges the original. JPEG replaces transparency with white.</p></fieldset>
+<div class="wb-actions"><button id="creator-run" class="wb-primary" type="submit">Prepare ZIP</button><button id="creator-cancel" class="wb-soft" type="button" hidden>Cancel</button></div>
+</form>
+<p id="creator-status" role="status" class="wb-status"></p>
+<div id="creator-output" class="wb-output" hidden><h3>Batch results</h3><p id="creator-summary"></p><ul id="creator-rows" class="wb-result-list"></ul><div class="wb-actions"><a class="download" id="creator-download">Download ZIP</a><a class="wb-soft" id="creator-report">Download report</a></div></div>
+</section>
+<section class="wb-panel builder-panel" id="csv-panel" aria-labelledby="csv-title" hidden>
+<header class="wb-panel-head"><div><p class="eyebrow">CSV RESCUE</p><h2 id="csv-title">Clean a messy spreadsheet</h2></div><button id="csv-sample" type="button" class="wb-soft">Try sample CSV</button></header>
+<form id="csv-form">
+<div class="wb-drop" id="csv-drop"><label for="csv-files">Choose a CSV or TSV <span>or drop it here</span></label><input id="csv-files" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" aria-describedby="csv-note"><p id="csv-note">File stays on this device. The first row must contain column names.</p><p id="csv-selection" role="status"></p></div>
+<fieldset><legend>Cleanup steps</legend><div class="wb-checks">
+<label><input name="trim" type="checkbox" checked> Trim extra spaces</label>
+<label><input name="dedup" type="checkbox" checked> Remove duplicate rows</label>
+<label><input name="escapeFormulas" type="checkbox" checked> Protect spreadsheet cells that look like formulas</label></div>
+<div class="wb-fields wb-normalize"><label>Column<select id="csv-column"><option value="">Choose a column</option></select></label><label>Normalize as<select id="csv-transform"><option value="lowercase">Lowercase</option><option value="uppercase">Uppercase</option><option value="number">Number</option><option value="date">Date</option><option value="boolean">Boolean</option></select></label><button id="csv-add" type="button" class="wb-soft">Add step</button></div>
+<p class="wb-hint">Normalization only changes columns you choose. Leave identifiers alone to keep leading zeros.</p><ul id="csv-steps" class="wb-steps" aria-label="Normalization steps"></ul></fieldset>
+<div class="wb-actions"><button id="csv-run" class="wb-primary" type="submit">Preview cleanup</button></div>
+</form>
+<p id="csv-status" role="status" class="wb-status"></p>
+<details id="csv-original" class="wb-preview" hidden><summary>Preview original rows</summary><div id="csv-before" class="wb-table" tabindex="0" role="region" aria-label="Original table"></div></details>
+<div id="csv-output" class="wb-output" hidden><h3>Cleaned preview</h3><p id="csv-summary"></p><div id="csv-after" class="wb-table" tabindex="0" role="region" aria-label="Cleaned table"></div><div class="wb-actions"><a class="download" id="csv-download">Download CSV</a><a class="wb-soft" id="csv-report">Download report</a></div></div>
+</section>
+<section class="wb-recipe builder-panel" aria-labelledby="recipe-title"><div><p class="eyebrow">REUSE YOUR SETTINGS</p><h2 id="recipe-title">Save the steps, not the files</h2><p>Recipe files contain settings only. Opening one won’t process or share anything.</p></div><div class="wb-actions"><button id="recipe-save" class="wb-soft" type="button">Download recipe</button><label for="recipe-import">Open recipe</label><input id="recipe-import" type="file" accept=".json,application/json"></div><p id="recipe-status" role="status"></p></section>
+</main>
+<footer><div><a class="brand" href="./"><img class="brand-mark" src="logo.svg" width="39" height="39" alt=""> MakeKit</a><p>Powered by KryphoTechnologies</p><small class="brand-rights">MakeKit branding &copy; 2026 Harsh Mishra. All rights reserved.</small></div><div class="footer-links"><a href="./#catalog">All tools</a><a href="./research.html#about">About &amp; feedback</a></div></footer>
+</body></html>

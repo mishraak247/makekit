@@ -1,0 +1,45 @@
+.wb{padding-bottom:20px}
+.wb-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-block:14px;padding:clamp(20px,5vw,48px);border:1px solid #ead2bd36;border-radius:28px;background:radial-gradient(ellipse at 88% 0,#b57d4b3d,transparent 58%),var(--hero-bg);color:var(--hero-text);box-shadow:var(--stone-shadow)}
+.wb-hero h1{font:normal clamp(2.6rem,7vw,5rem)/1 Georgia,serif;letter-spacing:-.06em;margin:.18em 0}
+.wb-hero .eyebrow{color:var(--hero-art);margin:0}
+.wb-hero p:not(.eyebrow){color:var(--hero-faint);margin:8px 0 0}
+.wb-hero .wb-local{flex:none;padding:5px 10px;border:1px solid #efd6c15a;border-radius:999px;font-size:.78rem}
+.wb-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+.wb-choice{min-width:0;padding:13px 16px;text-align:left;display:grid;gap:3px;align-content:start;border:1px solid var(--stone-edge);border-radius:18px;color:var(--ink);background:var(--stone-glass);box-shadow:var(--stone-shadow)}
+.wb-choice strong{font-size:1.08rem;line-height:1.2}.wb-choice span:last-child{font-size:.84rem;color:var(--muted)}
+.wb-choice[aria-pressed=true]{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus),var(--stone-shadow)}
+.wb-panel{padding:clamp(15px,3vw,30px);margin-bottom:16px}
+.wb-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.wb-panel h2,.wb-recipe h2{margin:.2em 0 .55em}.wb-panel-head .eyebrow,.wb-recipe .eyebrow{margin:0}
+.wb button,.wb a{touch-action:manipulation}
+.wb-soft,.wb-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45rem .8rem;border:1px solid var(--line);border-radius:999px;font-size:.89rem;font-weight:700;text-decoration:none;color:var(--ink);background:var(--paper)}
+.wb-primary{background:var(--fern);color:var(--paper);border-color:transparent}
+.wb-drop{padding:14px;border:1px dashed var(--line);border-radius:16px;background:var(--surface-in)}
+.wb-drop[data-dragging]{border-color:var(--focus);background:var(--select-bg)}.wb-drop label{display:block;font-weight:750}
+.wb-drop label span{font-weight:400;color:var(--muted)}
+.wb-drop input,.wb-recipe input[type=file]{max-width:100%;font-size:16px}
+.wb-drop p{margin:5px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.wb fieldset{border:0;padding:12px 0 0;margin:13px 0;min-width:0}.wb legend{font-weight:780;padding:0}
+.wb-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px 10px}
+.wb-fields label{display:grid;gap:3px;font-size:.86rem;color:var(--ink)}
+.wb-fields label :is(input,select){min-height:44px;font-size:16px}
+.wb-actions,.wb-checks{display:flex;align-items:center;gap:8px 13px;flex-wrap:wrap}
+.wb-actions .download{margin:0;min-height:44px}
+.wb-hint,.wb-status,.wb-recipe p{color:var(--muted);font-size:.88rem;margin:.6rem 0}
+.wb-status:empty,.wb-drop p:empty,.wb-recipe p:empty,.wb-steps:empty{display:none}
+.wb-output,.wb-preview{padding:13px 0 0;margin-top:12px;border-top:1px solid var(--line)}
+.wb-output h3,.wb-output p{margin:0 0 .6rem}
+.wb-result-list{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}
+.wb-result-list li{background:var(--surface-in);border-radius:10px;padding:7px 10px;overflow-wrap:anywhere}
+.wb-result-list small{display:block;color:var(--muted)}
+.wb-checks label{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.wb-checks input{min-width:18px;min-height:18px;accent-color:var(--green)}
+.wb-normalize{margin-top:7px;align-items:end}.wb-normalize .wb-soft{justify-self:start}
+.wb-steps{padding-left:22px;margin:.45rem 0}.wb-steps button{margin-left:8px}
+.wb-table{overflow:auto;max-height:280px;margin:8px 0 12px;border:1px solid var(--line);border-radius:10px}
+.wb-table table{border-collapse:collapse;width:100%;font-size:.82rem;background:var(--surface-in)}
+.wb-table th,.wb-table td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);min-width:88px;max-width:210px;overflow-wrap:anywhere}
+.wb-table th{background:var(--quiet-bg);position:sticky;top:0}
+.wb-recipe{display:grid;gap:3px 12px}.wb-recipe .wb-actions label{font-size:.89rem;font-weight:650}
+.wb [hidden]{display:none!important}
+@media(max-width:620px){.wb-hero{display:block}.wb-hero .wb-local{display:inline-block}.wb-choices{gap:7px}.wb-choice{padding:11px}.wb-choice span:last-child{font-size:.76rem}.wb-panel .eyebrow{font-size:.7rem}.wb-panel h2,.wb-recipe h2{font-size:1.7rem}}

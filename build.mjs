@@ -18,17 +18,31 @@ import {dataProTools} from './data-pro.mjs';
 import {mediaProTools} from './media-pro.mjs';
 import {everydayProTools} from './everyday-pro.mjs';
 import {aiProTools} from './ai-pro.mjs';
-const newPacks=[['career','MakeKitCareer',careerTools],['doc-pro','MakeKitDocPro',docProTools],['data-pro','MakeKitDataPro',dataProTools],['media-pro','MakeKitMediaPro',mediaProTools],['everyday-pro','MakeKitEverydayPro',everydayProTools],['ai-pro','MakeKitAIPro',aiProTools.filter(t=>t.id!=='ai-pro-kappa')]];
+import {formPhotoTools} from './form-photo.mjs';
+import {mobileGapTools} from './mobile-gaps.mjs';
+import {docDiscoveryTools} from './doc-discovery.mjs';
+import {ocrLocalTools,ocrLocalAssets} from './ocr-local.mjs';
+const webOnly=items=>items.map(t=>({...t,offlineExport:false}));
+const newPacks=[['form-photo','MakeKitFormPhoto',formPhotoTools],['mobile-gaps','MakeKitMobileGaps',mobileGapTools],['doc-discovery','MakeKitDocDiscovery',webOnly(docDiscoveryTools)],['ocr-local','MakeKitLocalOCR',webOnly(ocrLocalTools)],['career','MakeKitCareer',careerTools],['doc-pro','MakeKitDocPro',docProTools],['data-pro','MakeKitDataPro',dataProTools],['media-pro','MakeKitMediaPro',mediaProTools],['everyday-pro','MakeKitEverydayPro',everydayProTools],['ai-pro','MakeKitAIPro',aiProTools.filter(t=>t.id!=='ai-pro-kappa')]];
 const newTools=newPacks.flatMap(([, , items])=>items);
 const all=[...tools,...fileTools,...variants,...moreTools,...tokenTools,...extraTools,...commonTools,...docTools,...dataTools,...mediaTools,...everydayTools,...newTools];
-if(all.length!==1000||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
-const files=['index.html','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
+if(all.length!==1012||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
+const files=['index.html','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
 await fs.mkdir('dist',{recursive:true});
 for(const f of files)await fs.copyFile(f,path.join('dist',f));
 await fs.mkdir('dist/vendor',{recursive:true});
 await fs.copyFile('node_modules/pdf-lib/dist/pdf-lib.min.js','dist/vendor/pdf-lib.min.js');
+for(const name of ['pdf','pdf.worker','pdf.renderer'])
+  await fs.copyFile('node_modules/pdfjs-dist/legacy/build/'+name+'.mjs','dist/vendor/'+name+'.mjs');
+for(const dir of ['cmaps','standard_fonts','wasm','iccs'])
+  await fs.cp('node_modules/pdfjs-dist/'+dir,'dist/vendor/'+dir,{recursive:true});
+for(const [source,target] of ocrLocalAssets){
+ await fs.mkdir(path.dirname('dist/'+target),{recursive:true});
+ await fs.copyFile(source,'dist/'+target);
+}
+await fs.writeFile('dist/_headers',"/ocr/*\n  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'\n");
 
-await fs.writeFile('dist/catalog.json',JSON.stringify(all.map(({id,name,group})=>({id,name,group}))));
+await fs.writeFile('dist/catalog.json',JSON.stringify(all.map(({id,name,group,offlineExport})=>({id,name,group,offlineExport}))));
 const meta=[...moreTools.map(t=>({...t,bundle:'engines.js'})),...tokenTools.map(t=>({...t,bundle:'token-tools.js'})),...extraTools.map(t=>({...t,bundle:'extras.js'})),...commonTools.map(t=>({...t,bundle:'common.js'})),...docTools.map(t=>({...t,bundle:'doc-lab.js'})),...dataTools.map(t=>({...t,bundle:'data-lab.js'})),...mediaTools.map(t=>({...t,bundle:'media-lab.js'})),...everydayTools.map(t=>({...t,bundle:'everyday-lab.js'})),...newPacks.flatMap(([name, , items])=>items.map(t=>({...t,bundle:name+'.js'})))];
 await fs.writeFile('dist/catalog-enhanced.js','window.MakeKitCatalog='+JSON.stringify(meta)+';\n');
 await build({entryPoints:['engines.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitEngines',outfile:'dist/engines.js',legalComments:'eof'});
@@ -37,6 +51,7 @@ await build({entryPoints:['extras.mjs'],bundle:true,minify:true,platform:'browse
 await build({entryPoints:['common.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitCommon',outfile:'dist/common.js',legalComments:'eof'});
 for(const [entry,out,globalName] of [['doc-lab.mjs','doc-lab.js','MakeKitDocumentLab'],['data-lab.mjs','data-lab.js','MakeKitDataLab'],['media-lab.mjs','media-lab.js','MakeKitMediaLab'],['everyday-lab.mjs','everyday-lab.js','MakeKitEverydayLab'],['skills-generator.mjs','skills-engine.js','MakeKitSkillEngine'],['custom-tools.mjs','custom-tools.js','MakeKitCommunity']])await build({entryPoints:[entry],bundle:true,minify:true,platform:'browser',format:'iife',globalName,outfile:'dist/'+out,legalComments:'eof'});
 for(const [entry,globalName] of newPacks)await build({entryPoints:[entry+'.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName,outfile:'dist/'+entry+'.js',legalComments:'eof'});
+await build({entryPoints:['workbench-ui.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',outfile:'dist/workbench.js',legalComments:'eof'});
 await build({entryPoints:['exports.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitExports',outfile:'dist/exports.js',legalComments:'eof'});
 await build({entryPoints:['mini-builder.mjs'],bundle:true,minify:false,platform:'browser',format:'iife',globalName:'MakeKitBuilder',outfile:'dist/builder-bundle.js',legalComments:'eof'});
 const seen=new Set(), notices=[];
