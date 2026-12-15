@@ -1,7 +1,7 @@
 'use strict';
 (function(){
   const loaded=new Map();
-  const allow=new Set(['form-photo.js','mobile-gaps.js','doc-discovery.js','ocr-local.js','career.js','doc-pro.js','data-pro.js','media-pro.js','everyday-pro.js','ai-pro.js','engines.js','token-tools.js','extras.js','common.js','doc-lab.js','data-lab.js','media-lab.js','everyday-lab.js','exports.js','vendor/pdf-lib.min.js']);
+  const allow=new Set(['daily-next.js','doc-next.js','form-photo.js','mobile-gaps.js','doc-discovery.js','ocr-local.js','career.js','doc-pro.js','data-pro.js','media-pro.js','everyday-pro.js','ai-pro.js','engines.js','token-tools.js','extras.js','common.js','doc-lab.js','data-lab.js','media-lab.js','everyday-lab.js','exports.js','vendor/pdf-lib.min.js']);
   window.loadMakeKitScript=name=>{
     if(!allow.has(name))return Promise.reject(Error('Unknown tool module.'));
     if(!loaded.has(name)){

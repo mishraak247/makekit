@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import {build} from 'esbuild';
+import {readRepoIndex} from './scripts/pack-repo-index.mjs';
 import {tools} from './core.js';
 import {fileTools} from './files.js';
 import {variants} from './expansion.js';
@@ -22,12 +23,14 @@ import {formPhotoTools} from './form-photo.mjs';
 import {mobileGapTools} from './mobile-gaps.mjs';
 import {docDiscoveryTools} from './doc-discovery.mjs';
 import {ocrLocalTools,ocrLocalAssets} from './ocr-local.mjs';
+import {docNextTools} from './doc-next.mjs';
+import {dailyNextTools} from './daily-next.mjs';
 const webOnly=items=>items.map(t=>({...t,offlineExport:false}));
-const newPacks=[['form-photo','MakeKitFormPhoto',formPhotoTools],['mobile-gaps','MakeKitMobileGaps',mobileGapTools],['doc-discovery','MakeKitDocDiscovery',webOnly(docDiscoveryTools)],['ocr-local','MakeKitLocalOCR',webOnly(ocrLocalTools)],['career','MakeKitCareer',careerTools],['doc-pro','MakeKitDocPro',docProTools],['data-pro','MakeKitDataPro',dataProTools],['media-pro','MakeKitMediaPro',mediaProTools],['everyday-pro','MakeKitEverydayPro',everydayProTools],['ai-pro','MakeKitAIPro',aiProTools.filter(t=>t.id!=='ai-pro-kappa')]];
+const newPacks=[['daily-next','MakeKitDailyNext',dailyNextTools],['doc-next','MakeKitDocNext',webOnly(docNextTools)],['form-photo','MakeKitFormPhoto',formPhotoTools],['mobile-gaps','MakeKitMobileGaps',mobileGapTools],['doc-discovery','MakeKitDocDiscovery',webOnly(docDiscoveryTools)],['ocr-local','MakeKitLocalOCR',webOnly(ocrLocalTools)],['career','MakeKitCareer',careerTools],['doc-pro','MakeKitDocPro',docProTools],['data-pro','MakeKitDataPro',dataProTools],['media-pro','MakeKitMediaPro',mediaProTools],['everyday-pro','MakeKitEverydayPro',everydayProTools],['ai-pro','MakeKitAIPro',aiProTools.filter(t=>t.id!=='ai-pro-kappa')]];
 const newTools=newPacks.flatMap(([, , items])=>items);
 const all=[...tools,...fileTools,...variants,...moreTools,...tokenTools,...extraTools,...commonTools,...docTools,...dataTools,...mediaTools,...everydayTools,...newTools];
-if(all.length!==1012||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
-const files=['index.html','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
+if(all.length!==1017||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
+const files=['index.html','repos.html','repos.css','repos.js','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
 await fs.mkdir('dist',{recursive:true});
 for(const f of files)await fs.copyFile(f,path.join('dist',f));
 await fs.mkdir('dist/vendor',{recursive:true});
@@ -42,6 +45,8 @@ for(const [source,target] of ocrLocalAssets){
 }
 await fs.writeFile('dist/_headers',"/ocr/*\n  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'\n");
 
+const repoSnapshot=await readRepoIndex();
+await fs.writeFile('dist/repo-index.json',JSON.stringify(repoSnapshot));
 await fs.writeFile('dist/catalog.json',JSON.stringify(all.map(({id,name,group,offlineExport})=>({id,name,group,offlineExport}))));
 const meta=[...moreTools.map(t=>({...t,bundle:'engines.js'})),...tokenTools.map(t=>({...t,bundle:'token-tools.js'})),...extraTools.map(t=>({...t,bundle:'extras.js'})),...commonTools.map(t=>({...t,bundle:'common.js'})),...docTools.map(t=>({...t,bundle:'doc-lab.js'})),...dataTools.map(t=>({...t,bundle:'data-lab.js'})),...mediaTools.map(t=>({...t,bundle:'media-lab.js'})),...everydayTools.map(t=>({...t,bundle:'everyday-lab.js'})),...newPacks.flatMap(([name, , items])=>items.map(t=>({...t,bundle:name+'.js'})))];
 await fs.writeFile('dist/catalog-enhanced.js','window.MakeKitCatalog='+JSON.stringify(meta)+';\n');

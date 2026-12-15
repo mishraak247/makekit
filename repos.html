@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Find open-source GitHub projects to study, build with, or contribute to.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Repo Finder · MakeKit</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="repos.css">
+<script defer src="theme.js"></script><script defer src="repos.js"></script>
+</head>
+<body>
+<a class="skip" href="#repos">Skip to repositories</a>
+<div class="top-shell"><header class="top">
+<a class="brand" href="./" aria-label="MakeKit home"><img class="brand-mark" src="logo.svg" width="39" height="39" alt=""> MakeKit</a>
+<nav aria-label="Workspace"><a href="./#catalog">All tools</a><a href="workbench.html">Workbench</a><a href="repos.html" aria-current="page">Repo Finder</a><label class="theme-switch"><span class="sr">Color theme</span><select data-theme-picker aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></nav>
+<form class="query header-query" role="search" action="./" method="get"><label class="sr" for="repo-site-search">Search MakeKit tools</label><span aria-hidden="true">⌕</span><input id="repo-site-search" type="search" name="q" placeholder="Search MakeKit tools…" enterkeyhint="search"><button type="submit">Find</button></form>
+</header></div>
+<main id="repos" class="repo-page">
+<section class="repo-intro"><p class="eyebrow">MAKEKIT · OPEN SOURCE DIRECTORY</p><h1>Repo Finder</h1><p>Find GitHub projects to study, build with, or contribute to. These are external repositories, not built-in MakeKit tools.</p><p id="repo-snapshot" class="repo-snapshot" hidden></p></section>
+<section class="builder-panel repo-area" aria-labelledby="repo-heading"><h2 id="repo-heading">Find a repository</h2>
+<div class="repo-filters"><label>Search repositories<input type="search" id="repo-query" maxlength="150" placeholder="Try: CSV, React, browser video…" enterkeyhint="search" autocomplete="off"></label><label>Category<select id="repo-category"><option value="">All categories</option></select></label><label>Subcategory<select id="repo-subcategory"><option value="">All subcategories</option></select></label><label>Language<select id="repo-language"><option value="">All languages</option></select></label><label>License<select id="repo-license"><option value="">All licenses</option></select></label><label>Sort<select id="repo-sort"><option value="recommended">Best match</option><option value="stars">GitHub stars</option><option value="activity">Recently pushed</option><option value="name">Name A–Z</option></select></label></div>
+<p id="repo-count" role="status">Loading the repository index…</p>
+<button id="repo-retry" type="button" hidden>Try again</button>
+<div id="repo-results" class="repo-results" aria-label="Repository results"></div>
+<div id="repo-more" aria-hidden="true" class="repo-sentinel" hidden></div>
+</section>
+<details class="builder-panel repo-method"><summary>How the directory is put together</summary><p>The index is built from public GitHub search metadata and includes only recognized open-source license codes reported by GitHub. It excludes archived repos and forks as of the snapshot. Check each repository’s current license and the terms for the files you reuse. Directory inclusion is not a security audit or endorsement. Repo Finder doesn’t download or run repository code.</p><p>Stars and push dates are GitHub snapshot data, not a MakeKit recommendation or evidence that a project is used daily.</p></details>
+</main>
+<footer><div><a class="brand" href="./"><img class="brand-mark" src="logo.svg" width="39" height="39" alt=""> MakeKit</a><p>Powered by KryphoTechnologies</p><small class="brand-rights">MakeKit branding &copy; 2026 Harsh Mishra. All rights reserved.</small></div><div class="footer-links"><a href="./#catalog">All tools</a><a href="./research.html#about">About &amp; feedback</a></div></footer>
+</body></html>

@@ -2,7 +2,7 @@
 
 Powered by KryphoTechnologies.
 
-Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 729 direct tools (100 core tools, 100 conversion presets, 300 additional utilities, and 29 common-task additions, and 200 advanced lab utilities), plus three separate builders. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and an optional nonblocking support card after successful online tool use. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
+Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 1,017 built-in catalog entries, plus Workbench workflows and three separate builders. Repo Finder is an independent open-source project directory. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and an optional nonblocking support card after successful online tool use. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
 
 ## Run locally
 
@@ -28,3 +28,8 @@ Click a catalog tool, then Export as Edge extension, or build a small extension 
 Tool Generator runs a list of built-in operations only. Private tools stay in the current browser; share links encode the tool name and steps, not inputs. The Skill Generator produces editable SKILL.md and a setup ZIP for a chosen agent, using local workflow templates. Prompt Generator measures visual details locally; semantic suggestions are optional and depend on an already-installed compatible browser model. No hosted model or account is required.
 
 To enable public submission on Cloudflare Pages, create a dedicated D1 database and apply community-schema.sql. Bind it as COMMUNITY_DB on the MakeKit Pages project and set a private, randomly generated COMMUNITY_RATE_SALT in production. Deploy again. Visitors can submit only a name and allowlisted Operations, not scripts or sample input. Review pending rows in the authenticated Cloudflare dashboard and approve only the selected IDs using the example query. Approved entries appear in Community. The API throttles submission using a daily pseudonymous hash and caps the pending queue; avoid retaining rejected records indefinitely.
+
+
+## Repo Finder
+
+The directory is an external repository index, separate from the built-in tool count. It uses publicly reported GitHub license identifiers; review each project's current license, source, and provenance before reusing anything. Directory entries do not run in MakeKit. The prepared index is committed under `repo-data/` so Pages builds do not depend on GitHub's search endpoint or private tokens. Refresh it deliberately: `python3 scripts/build-repo-index.py` and then `node scripts/pack-repo-index.mjs` when the full data passes validation.

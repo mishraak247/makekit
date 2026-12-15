@@ -11,14 +11,15 @@ async function browserPDF(file){
   const entry=new URL('pdf.mjs',base);
   const lib=await (libPromise??=import(entry.href).catch(err=>{libPromise=undefined;throw err;}));
   lib.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.mjs',base).href;
-  return lib.getDocument({
+  const task=lib.getDocument({
     data:new Uint8Array(await file.arrayBuffer()),
     cMapUrl:new URL('cmaps/',base).href,cMapPacked:true,
     standardFontDataUrl:new URL('standard_fonts/',base).href,
     wasmUrl:new URL('wasm/',base).href,
     isEvalSupported:false,enableXfa:false,disableFontFace:true,useSystemFonts:false,useWasm:false,
     stopAtErrors:true,
-  }).promise;
+  });
+  try{return await task.promise;}catch(e){await task.destroy().catch(()=>{});throw e;}
 }
 function filesOK(a,{many=false,max=12}={}){
   if(!Array.isArray(a)||!a.length||(!many&&a.length!==1)||a.length>max)fail(many?'Choose 1–'+max+' PDFs.':'Choose exactly one PDF.');
@@ -126,7 +127,7 @@ export function makeDocDiscoveryTools(open=browserPDF){
       if(err?.name==='PasswordException')fail('This PDF needs a password. Unlock your own copy in a PDF reader, then try again.');
       if(err?.name==='InvalidPDFException')fail('This file does not appear to contain a readable PDF.');
       throw err;
-    }finally{if(d)await d.destroy?.();}
+    }finally{if(d?.loadingTask?.destroy)await d.loadingTask.destroy();else if(d)await d.destroy?.();}
   }
   async function pageOf(d,i,run){const p=await d.getPage(i);try{return await run(p);}finally{p.cleanup?.();}}
   async function labels(d){try{return await d.getPageLabels()||[];}catch{return [];}}
