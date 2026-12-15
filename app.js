@@ -65,6 +65,7 @@ function clear(){
   $('text-result').hidden=true;$('output').value='';$('result-state').textContent='';$('result-state').className='';
 }
 function show(t){
+  if(t.page==='video-download.html'){location.assign(t.page);return;}
   runController?.abort();
   state.tool=t;state.revision++;clear();MakeKitUsage.hide();$('remove-private').hidden=!t.private;MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;$('run').disabled=false;$('files').value='';$('files-list').textContent='';
   $('edge-actions').hidden=packaged||t.offlineExport===false;

@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import {build} from 'esbuild';
+import {videoLinkTools} from './video-link.mjs';
 import {readRepoIndex} from './scripts/pack-repo-index.mjs';
 import {tools} from './core.js';
 import {fileTools} from './files.js';
@@ -28,9 +29,9 @@ import {dailyNextTools} from './daily-next.mjs';
 const webOnly=items=>items.map(t=>({...t,offlineExport:false}));
 const newPacks=[['daily-next','MakeKitDailyNext',dailyNextTools],['doc-next','MakeKitDocNext',webOnly(docNextTools)],['form-photo','MakeKitFormPhoto',formPhotoTools],['mobile-gaps','MakeKitMobileGaps',mobileGapTools],['doc-discovery','MakeKitDocDiscovery',webOnly(docDiscoveryTools)],['ocr-local','MakeKitLocalOCR',webOnly(ocrLocalTools)],['career','MakeKitCareer',careerTools],['doc-pro','MakeKitDocPro',docProTools],['data-pro','MakeKitDataPro',dataProTools],['media-pro','MakeKitMediaPro',mediaProTools],['everyday-pro','MakeKitEverydayPro',everydayProTools],['ai-pro','MakeKitAIPro',aiProTools.filter(t=>t.id!=='ai-pro-kappa')]];
 const newTools=newPacks.flatMap(([, , items])=>items);
-const all=[...tools,...fileTools,...variants,...moreTools,...tokenTools,...extraTools,...commonTools,...docTools,...dataTools,...mediaTools,...everydayTools,...newTools];
-if(all.length!==1017||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
-const files=['index.html','repos.html','repos.css','repos.js','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
+const all=[...tools,...fileTools,...variants,...moreTools,...tokenTools,...extraTools,...commonTools,...docTools,...dataTools,...mediaTools,...everydayTools,...newTools,...videoLinkTools];
+if(all.length!==1018||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
+const files=['index.html','video-download.html','video-download.css','repos.html','repos.css','repos.js','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
 await fs.mkdir('dist',{recursive:true});
 for(const f of files)await fs.copyFile(f,path.join('dist',f));
 await fs.mkdir('dist/vendor',{recursive:true});
@@ -48,7 +49,7 @@ await fs.writeFile('dist/_headers',"/ocr/*\n  Content-Security-Policy: default-s
 const repoSnapshot=await readRepoIndex();
 await fs.writeFile('dist/repo-index.json',JSON.stringify(repoSnapshot));
 await fs.writeFile('dist/catalog.json',JSON.stringify(all.map(({id,name,group,offlineExport})=>({id,name,group,offlineExport}))));
-const meta=[...moreTools.map(t=>({...t,bundle:'engines.js'})),...tokenTools.map(t=>({...t,bundle:'token-tools.js'})),...extraTools.map(t=>({...t,bundle:'extras.js'})),...commonTools.map(t=>({...t,bundle:'common.js'})),...docTools.map(t=>({...t,bundle:'doc-lab.js'})),...dataTools.map(t=>({...t,bundle:'data-lab.js'})),...mediaTools.map(t=>({...t,bundle:'media-lab.js'})),...everydayTools.map(t=>({...t,bundle:'everyday-lab.js'})),...newPacks.flatMap(([name, , items])=>items.map(t=>({...t,bundle:name+'.js'})))];
+const meta=[...videoLinkTools,...moreTools.map(t=>({...t,bundle:'engines.js'})),...tokenTools.map(t=>({...t,bundle:'token-tools.js'})),...extraTools.map(t=>({...t,bundle:'extras.js'})),...commonTools.map(t=>({...t,bundle:'common.js'})),...docTools.map(t=>({...t,bundle:'doc-lab.js'})),...dataTools.map(t=>({...t,bundle:'data-lab.js'})),...mediaTools.map(t=>({...t,bundle:'media-lab.js'})),...everydayTools.map(t=>({...t,bundle:'everyday-lab.js'})),...newPacks.flatMap(([name, , items])=>items.map(t=>({...t,bundle:name+'.js'})))];
 await fs.writeFile('dist/catalog-enhanced.js','window.MakeKitCatalog='+JSON.stringify(meta)+';\n');
 await build({entryPoints:['engines.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitEngines',outfile:'dist/engines.js',legalComments:'eof'});
 await build({entryPoints:['token-tools.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitTokens',outfile:'dist/token-tools.js',legalComments:'eof'});
@@ -56,6 +57,7 @@ await build({entryPoints:['extras.mjs'],bundle:true,minify:true,platform:'browse
 await build({entryPoints:['common.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitCommon',outfile:'dist/common.js',legalComments:'eof'});
 for(const [entry,out,globalName] of [['doc-lab.mjs','doc-lab.js','MakeKitDocumentLab'],['data-lab.mjs','data-lab.js','MakeKitDataLab'],['media-lab.mjs','media-lab.js','MakeKitMediaLab'],['everyday-lab.mjs','everyday-lab.js','MakeKitEverydayLab'],['skills-generator.mjs','skills-engine.js','MakeKitSkillEngine'],['custom-tools.mjs','custom-tools.js','MakeKitCommunity']])await build({entryPoints:[entry],bundle:true,minify:true,platform:'browser',format:'iife',globalName,outfile:'dist/'+out,legalComments:'eof'});
 for(const [entry,globalName] of newPacks)await build({entryPoints:[entry+'.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName,outfile:'dist/'+entry+'.js',legalComments:'eof'});
+await build({entryPoints:['video-download-ui.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',outfile:'dist/video-download.js',legalComments:'eof'});
 await build({entryPoints:['workbench-ui.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',outfile:'dist/workbench.js',legalComments:'eof'});
 await build({entryPoints:['exports.mjs'],bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MakeKitExports',outfile:'dist/exports.js',legalComments:'eof'});
 await build({entryPoints:['mini-builder.mjs'],bundle:true,minify:false,platform:'browser',format:'iife',globalName:'MakeKitBuilder',outfile:'dist/builder-bundle.js',legalComments:'eof'});

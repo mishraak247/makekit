@@ -1,0 +1,7 @@
+.vd .builder-intro{padding-top:clamp(18px,4vw,38px)}
+.vd .builder-panel{margin-bottom:14px}
+.vd form label{font-weight:700;display:block;margin-bottom:4px}
+.vd form input{display:block;width:100%;max-width:100%;min-height:44px;font-size:16px}
+.vd form #vd-limit,.vd #vd-status{color:var(--muted);font-size:.88rem}
+.vd .actions button{min-height:44px}.vd #vd-run{background:var(--fern);color:var(--paper)}
+.vd #vd-status:empty,.vd [hidden]{display:none!important}

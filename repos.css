@@ -17,3 +17,4 @@
 .repo-page [hidden]{display:none!important}
 .repo-method{margin-bottom:23px}.repo-method summary{cursor:pointer;font-weight:750}
 @media(max-width:620px){.repo-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.repo-results{grid-template-columns:1fr}}
+.repo-filters :is(input,select){font-weight:450;text-overflow:ellipsis}
