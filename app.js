@@ -8,26 +8,58 @@ const categories=['My tools','Community','Shared tool','Job Search','Video studi
 const $=id=>document.getElementById(id);
 const make=(type,label)=>{const e=document.createElement(type);e.textContent=label;return e};
 const sub=t=>t.sub||({'Data & code':/JSON|CSV|TSV/.test(t.name)?'Structured data':/URL|HTML|Base64/.test(t.name)?'Encoding':'Code helpers',Text:/count|time|frequency/.test(t.name)?'Analysis':/Markdown/.test(t.name)?'Markdown':'Editing',Images:/Convert/.test(t.name)?'Convert & compress':'Edit image',PDFs:/Merge|Extract|Delete/.test(t.name)?'Page operations':'PDF utilities','Color & CSS':/CSS/.test(t.name)?'CSS generation':'Colors','Creator math':/Video|Frames|Print|Pixels|Aspect|Scale|Rem/.test(t.name)?'Production':'Everyday math','Dates & time':/timestamp|zone/.test(t.name)?'Timestamps & zones':'Dates & durations'}[t.group]||'Utilities');
-const state={category:'All',sub:'All',limit:48,tool:null,revision:0};
+const PAGE_SIZE=48;
+const state={category:'All',sub:'All',tool:null,revision:0};
+let matches=[],displayed=0;
 const lookup=t=>[t.name,t.group,sub(t),t.provider||'',t.hint||'',t.aliases||'',/jpeg/i.test(t.name)?'jpg':''].join(' ').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
 const categoryCount=name=>name==='All'?all.length:all.filter(t=>t.group===name).length;
 function button(label,fn,active){const b=make('button',label);b.type='button';if(active!==undefined)b.setAttribute('aria-pressed',String(active));b.addEventListener('click',fn);return b}
 function render(){
   const term=$('search').value.trim().normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().split(/\s+/).filter(Boolean), kind=$('kind').value;
   const listed=all.filter(t=>(kind==='all'||kind==='files'&&t.file||kind==='conversions'&&t.group==='Quick conversions')&&term.every(w=>lookup(t).includes(w)));
-  $('cats').replaceChildren(...['All',...new Set([...categories.filter(c=>categoryCount(c)>0),...all.map(t=>t.group)])].map(c=>{const b=button(c,()=>{state.category=c;state.sub='All';state.limit=48;render()},c===state.category);b.append(make('span',String(categoryCount(c))));return b}));
+  $('cats').replaceChildren(...['All',...new Set([...categories.filter(c=>categoryCount(c)>0),...all.map(t=>t.group)])].map(c=>{const b=button(c,()=>{state.category=c;state.sub='All';render()},c===state.category);b.append(make('span',String(categoryCount(c))));return b}));
   const grouped=state.category==='All'?listed:listed.filter(t=>t.group===state.category);
   const groups=[...new Set(grouped.map(sub))];
-  $('subs').replaceChildren(...(state.category!=='All'?['All',...groups].map(c=>button(c==='All'?'All subcategories':c,()=>{state.sub=c;state.limit=48;render()},c===state.sub)):[]));
-  const selected=MakeKitRank.rank(state.sub==='All'?grouped:grouped.filter(t=>sub(t)===state.sub),term,$('sort').value);
+  $('subs').replaceChildren(...(state.category!=='All'?['All',...groups].map(c=>button(c==='All'?'All subcategories':c,()=>{state.sub=c;render()},c===state.sub)):[]));
+  matches=MakeKitRank.rank(state.sub==='All'?grouped:grouped.filter(t=>sub(t)===state.sub),term,$('sort').value);
   $('rank-note').textContent=$('sort').value==='alphabetical'?'Sorted by tool name.':term.length?'Closest name matches first.':'Everyday tasks first, specialist tools next. Curated, not tracked.';
-  $('count').textContent=selected.length?('Showing '+Math.min(state.limit,selected.length)+' of '+selected.length+' results'):'No matches. Try a simpler search or select another category.';
-  $('cards').replaceChildren(...selected.slice(0,state.limit).map(t=>{
-    const b=button('',()=>show(t));b.className='card';b.dataset.kind='tool';b.append(make('strong',t.name),make('small',t.group+' / '+sub(t)));
-    const tag=make('span',t.provider|| (t.file?'File tool':'Local tool'));tag.className='badge';b.append(tag);return b;
-  }));
-  $('more').hidden=selected.length<=state.limit;
+  displayed=0;
+  $('cards').replaceChildren();
+  appendBatch();
 }
+function appendBatch(){
+  const next=matches.slice(displayed,displayed+PAGE_SIZE);
+  if(next.length){
+    const fragment=document.createDocumentFragment();
+    for(const t of next){
+      const b=button('',()=>show(t));b.className='card';b.dataset.kind='tool';b.append(make('strong',t.name),make('small',t.group+' / '+sub(t)));
+      const tag=make('span',t.provider||(t.file?'File tool':'Local tool'));tag.className='badge';b.append(tag);fragment.append(b);
+    }
+    $('cards').append(fragment);
+    displayed+=next.length;
+  }
+  $('count').textContent=matches.length?('Showing '+displayed+' of '+matches.length+' results'):'No matches. Try a simpler search or select another category.';
+  $('catalog-sentinel').hidden=displayed>=matches.length;
+}
+const sentinel=$('catalog-sentinel');
+let queued=false;
+function loadWhenNear(){
+  if(queued||sentinel.hidden)return;
+  queued=true;
+  requestAnimationFrame(()=>{
+    queued=false;
+    if(sentinel.hidden||$('detail').open)return;
+    const rect=sentinel.getBoundingClientRect();
+    if(rect.top<=innerHeight+420&&rect.bottom>=0)appendBatch();
+  });
+}
+if(typeof IntersectionObserver==='function'){
+  new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting))loadWhenNear();
+  },{rootMargin:'0px 0px 420px 0px'}).observe(sentinel);
+}
+window.addEventListener('scroll',loadWhenNear,{passive:true});
+window.addEventListener('resize',loadWhenNear);
 function clear(){
   MakeKitFiles.clear('result');$('download').removeAttribute('href');$('download').hidden=true;$('saved-actions').hidden=true;$('shared-output').hidden=true;$('qr-preview').hidden=true;$('qr-preview').removeAttribute('src');
   $('text-result').hidden=true;$('output').value='';$('result-state').textContent='';$('result-state').className='';
@@ -45,12 +77,11 @@ function show(t){
   $('sample').hidden=!t.example;$('run').textContent='Run tool';
   if(!$('detail').open)$('detail').showModal();
 }
-$('search').addEventListener('input',()=>{state.category='All';state.sub='All';state.limit=48;render()});
+$('search').addEventListener('input',()=>{state.category='All';state.sub='All';render()});
 $('search-form').addEventListener('submit',e=>{e.preventDefault();render();$('search').blur();$('catalog').scrollIntoView({block:'start'});});
-$('sort').addEventListener('change',()=>{state.limit=48;render();});
-$('kind').addEventListener('change',()=>{state.category='All';state.sub='All';state.limit=48;render()});
-$('more').addEventListener('click',()=>{const before=state.limit;state.limit+=48;render();$('cards').children[before]?.focus()});
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!$('detail').open&&!$('support').open){e.preventDefault();$('search').focus()}});
+$('sort').addEventListener('change',()=>{render();});
+$('kind').addEventListener('change',()=>{state.category='All';state.sub='All';render()});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!$('detail').open&&$('support')?.hidden!==false){e.preventDefault();$('search').focus()}});
 $('d-close').addEventListener('click',()=>$('detail').close());
 $('detail').addEventListener('close',()=>{state.revision++;clear();MakeKitUsage.hide();$('files').value='';$('input').value='';MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;});
 $('sample').addEventListener('click',()=>{$('input').value=state.tool.example||'';if(state.tool.paired)$('parameter2').value=state.tool.example2||'';$('input').focus()});

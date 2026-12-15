@@ -163,3 +163,5 @@ footer>.brand-rights{flex:1 1 230px}
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){.support-nudge.support-popover{animation:none}}
+
+.catalog-sentinel{min-height:2px;overflow-anchor:none}
