@@ -1,6 +1,8 @@
 # MakeKit
 
-Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 516 direct tools (100 core tools, 100 conversion presets, 300 additional utilities, and 16 common-task additions), plus three separate builders. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and a dismissible once-per-day support reminder after 10 successful online runs. No accounts or subscriptions. Search is always in the header. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
+Powered by KryphoTechnologies.
+
+Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 529 direct tools (100 core tools, 100 conversion presets, 300 additional utilities, and 29 common-task additions), plus three separate builders. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and a dismissible once-per-day support reminder after 10 successful online runs. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
 
 ## Run locally
 

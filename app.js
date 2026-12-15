@@ -2,7 +2,6 @@
 const all=[...tools, ...fileTools,...variants, ...(window.MakeKitCatalog||[])];
 const byId=new Map(all.map(t=>[t.id,t]));
 const categories=['Everyday','Data & code','Text','Creator utilities','Files','Images','PDFs','Color & CSS','Creator math','Dates & time','Quick conversions','Data workbench','Date laboratory','Research math','Color laboratory','GeoJSON & maps','AI utilities'];
-const featured=['new-qr','new-images-pdf','new-text-diff','new-tip-split','json-formatter','merge-pdfs','convert-or-compress-webp','word-count','csv-to-json','color-contrast-ratio','extract-or-split-pdf-pages','resize-image','markdown-checklist','time-zone-converter','engine-ai-utilities-count-o200k-text-tokens','engine-geojson-maps-geojson-bounding-box'];
 const $=id=>document.getElementById(id);
 const make=(type,label)=>{const e=document.createElement(type);e.textContent=label;return e};
 const sub=t=>t.sub||({'Data & code':/JSON|CSV|TSV/.test(t.name)?'Structured data':/URL|HTML|Base64/.test(t.name)?'Encoding':'Code helpers',Text:/count|time|frequency/.test(t.name)?'Analysis':/Markdown/.test(t.name)?'Markdown':'Editing',Images:/Convert/.test(t.name)?'Convert & compress':'Edit image',PDFs:/Merge|Extract|Delete/.test(t.name)?'Page operations':'PDF utilities','Color & CSS':/CSS/.test(t.name)?'CSS generation':'Colors','Creator math':/Video|Frames|Print|Pixels|Aspect|Scale|Rem/.test(t.name)?'Production':'Everyday math','Dates & time':/timestamp|zone/.test(t.name)?'Timestamps & zones':'Dates & durations'}[t.group]||'Utilities');
@@ -17,8 +16,8 @@ function render(){
   const grouped=state.category==='All'?listed:listed.filter(t=>t.group===state.category);
   const groups=[...new Set(grouped.map(sub))];
   $('subs').replaceChildren(...(state.category!=='All'?['All',...groups].map(c=>button(c==='All'?'All subcategories':c,()=>{state.sub=c;state.limit=48;render()},c===state.sub)):[]));
-  const selected=(state.sub==='All'?grouped:grouped.filter(t=>sub(t)===state.sub)).slice();
-  if(state.category==='All'&&!term.length)selected.sort((a,b)=>(featured.includes(a.id)?featured.indexOf(a.id):1e3)-(featured.includes(b.id)?featured.indexOf(b.id):1e3));
+  const selected=MakeKitRank.rank(state.sub==='All'?grouped:grouped.filter(t=>sub(t)===state.sub),term,$('sort').value);
+  $('rank-note').textContent=$('sort').value==='alphabetical'?'Sorted by tool name.':term.length?'Closest name matches first.':'Everyday tasks first, specialist tools next. Curated, not tracked.';
   $('count').textContent=selected.length?('Showing '+Math.min(state.limit,selected.length)+' of '+selected.length+' results'):'No matches. Try a simpler search or select another category.';
   $('cards').replaceChildren(...selected.slice(0,state.limit).map(t=>{
     const b=button('',()=>show(t));b.className='card';b.dataset.kind='tool';b.append(make('strong',t.name),make('small',t.group+' / '+sub(t)));
@@ -38,13 +37,14 @@ function show(t){
   $('files').accept=t.accept!==undefined?t.accept:t.group==='PDFs'?'application/pdf,.pdf':'.jpeg,.jpg,.png,.webp,.avif,.gif,.bmp';
   $('file-label').textContent=t.multiple?(t.id==='merge-pdfs'?'Choose PDFs to merge':'Choose files'):'Choose a file';
   $('input-wrap').hidden=t.file&&!t.param;
-  $('in-label').textContent=t.param||(t.paired?'Original text / answer A':'Input');$('input2-wrap').hidden=!t.paired;$('parameter2').value='';$('parameter2').placeholder=t.example2||'';
+  $('in-label').textContent=t.labelA||t.param||(t.paired?'Original text / answer A':'Input');$('input2-wrap').querySelector('label').textContent=t.labelB||'Revised text / answer B';$('input2-wrap').hidden=!t.paired;$('parameter2').value='';$('parameter2').placeholder=t.example2||'';
   $('input').value='';$('input').placeholder=t.example||'';
   $('sample').hidden=!t.example;$('run').textContent='Run tool';
   if(!$('detail').open)$('detail').showModal();
 }
 $('search').addEventListener('input',()=>{state.category='All';state.sub='All';state.limit=48;render()});
 $('search-form').addEventListener('submit',e=>{e.preventDefault();render();$('search').blur();$('catalog').scrollIntoView({block:'start'});});
+$('sort').addEventListener('change',()=>{state.limit=48;render();});
 $('kind').addEventListener('change',()=>{state.category='All';state.sub='All';state.limit=48;render()});
 $('more').addEventListener('click',()=>{const before=state.limit;state.limit+=48;render();$('cards').children[before]?.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!$('detail').open&&!$('support').open){e.preventDefault();$('search').focus()}});
@@ -60,7 +60,7 @@ $('form').addEventListener('submit',async e=>{
     if(t.file&&!files.length)throw Error('Choose a file first.');
     if(t.multiple&&files.length<(t.minFiles||2))throw Error(t.id==='merge-pdfs'?'Select at least two PDFs.':'Select files first.');
     let op=t;
-    if(t.bundle){await loadMakeKitScript(t.bundle);const available=t.bundle==='token-tools.js'?window.MakeKitTokens?.tokenTools:t.bundle==='extras.js'?window.MakeKitExtras?.extraTools:window.MakeKitEngines?.moreTools;op=available?.find(x=>x.id===t.id);if(!op)throw Error('The tool could not be loaded.');}
+    if(t.bundle){await loadMakeKitScript(t.bundle);const available=t.bundle==='token-tools.js'?window.MakeKitTokens?.tokenTools:t.bundle==='extras.js'?window.MakeKitExtras?.extraTools:t.bundle==='common.js'?window.MakeKitCommon?.commonTools:window.MakeKitEngines?.moreTools;op=available?.find(x=>x.id===t.id);if(!op)throw Error('The tool could not be loaded.');}
     if(t.group==='PDFs')await loadMakeKitScript('vendor/pdf-lib.min.js');
     const x=await (t.file?op.run(files,v):op.run(v,$('parameter2').value));
     if(state.revision!==token)return;

@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@turf/turf": "7.3.4",
+    "cron-parser": "5.10.7",
     "culori": "4.0.2",
     "date-fns": "4.1.0",
     "diff": "8.0.4",
@@ -9,9 +10,13 @@
     "fraction.js": "5.3.4",
     "js-tiktoken": "1.0.21",
     "lodash": "4.17.23",
+    "markdown-it": "15.1.0",
     "mathjs": "15.1.0",
     "pdf-lib": "1.17.1",
     "qrcode": "1.5.4",
+    "re2js": "2.11.0",
+    "smol-toml": "1.9.1",
+    "sql-formatter": "15.10.1",
     "yaml": "2.8.2"
   },
   "private": true,

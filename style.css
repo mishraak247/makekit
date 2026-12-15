@@ -23,3 +23,7 @@
  dialog{max-height:calc(100dvh - 22px);padding:15px}
 }
 #parameter2{width:100%;display:block;border:1px solid var(--line);border-radius:9px;background:var(--surface-in);color:var(--ink);padding:9px;margin:3px 0 9px;resize:vertical;font-family:ui-monospace,monospace}.result-preview{display:block;width:min(232px,100%);height:auto;margin:12px 0;image-rendering:pixelated}
+.brand{display:inline-flex;align-items:center;gap:8px}
+.brand-mark{display:block;width:38px;height:38px;flex:none}
+.catalog-controls{display:flex;gap:8px 13px;flex-wrap:wrap}.ranking-note{color:var(--muted);font-size:.79rem;margin:-5px 0 11px}
+@media(max-width:655px){.top-shell .brand-mark{width:34px;height:34px}.catalog-controls{gap:7px 10px}.catalog-controls select{max-width:135px}}
