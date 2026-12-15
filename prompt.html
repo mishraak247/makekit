@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Image Prompt Generator · MakeKit</title>
+<meta name="description" content="Turn a reference image into a detailed art-direction prompt. Analyze image framing, palette and contrast locally.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="prompt.css">
+<script defer src="theme.js"></script>
+<script defer src="usage.js"></script><script defer src="prompt.js"></script>
+</head>
+<body>
+<div class="top-shell"><header class="top"><a class="brand" href="./"><img class="brand-mark" src="logo.svg" width="39" height="39" alt=""> MakeKit</a><form class="query header-query" role="search" action="./" method="get"><label class="sr" for="generator-search">Search all tools</label><span aria-hidden="true">⌕</span><input id="generator-search" type="search" name="q" placeholder="Search 729 tools…" enterkeyhint="search"><button type="submit">Find</button></form><nav class="prompt-nav" aria-label="Generators"><a href="builders.html">Tool Generator</a><a href="skills.html">Skill Generator</a><a href="prompt.html" aria-current="page">Prompt Generator</a><label class="theme-switch"><span class="sr">Color theme</span><select data-theme-picker aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></nav></header></div>
+<main>
+<section class="builder-intro prompt-intro"><p class="eyebrow">MAKEKIT · PROMPT GENERATOR</p><h1>Turn an image into art direction.</h1><p>Get a detailed prompt with framing, lighting, palette, texture, and what to avoid. The image stays on your device. This tool writes the brief; it does not generate an image.</p></section>
+<div class="prompt-layout">
+<section class="builder-panel" aria-labelledby="prompt-reference-title">
+<h2 id="prompt-reference-title">1. Add a reference</h2>
+<p class="prompt-muted">Choose a photo or image your browser can open. Maximum 20 MB.</p>
+<label class="prompt-file-label" for="prompt-image">Choose reference image</label><input id="prompt-image" type="file" accept="image/*">
+<div class="prompt-preview" id="prompt-preview-area" hidden><img id="prompt-preview" alt="Your reference image"></div>
+<dl id="prompt-metrics" class="prompt-metrics" hidden></dl>
+<p id="prompt-image-status" class="prompt-status" role="status" aria-live="polite"></p>
+</section>
+<section class="builder-panel" aria-labelledby="prompt-direct-title">
+<h2 id="prompt-direct-title">2. Set the direction</h2>
+<label for="prompt-subject">What is in the image? <span class="prompt-muted">(optional)</span></label><textarea id="prompt-subject" rows="3" maxlength="700" placeholder="Example: A bearded man in a black tee, standing in a dim museum"></textarea>
+<p class="prompt-muted">Color, brightness and visual detail are measured automatically. Add a subject note so the prompt can name what’s in the scene.</p>
+<button type="button" class="secondary" id="prompt-vision" hidden>Describe with on-device AI</button><p id="prompt-vision-status" class="prompt-status" role="status" aria-live="polite" hidden></p>
+<div class="prompt-fields">
+<div><label for="prompt-style">Style</label><select id="prompt-style"><option value="cinematic">Cinematic realism</option><option value="editorial">Editorial portrait</option><option value="product">Product photography</option><option value="documentary">Documentary realism</option><option value="minimal">Minimal studio</option></select></div>
+<div><label for="prompt-format">Output format</label><select id="prompt-format"><option value="detailed">Detailed brief</option><option value="compact">One-paragraph prompt</option></select></div>
+</div>
+<label for="prompt-notes">Changes to make <span class="prompt-muted">(optional)</span></label><textarea id="prompt-notes" rows="3" maxlength="900" placeholder="Example: Keep the framing, replace the backdrop with an ivory gallery, no visible branding"></textarea>
+<label class="prompt-check"><input type="checkbox" id="prompt-fidelity"> Preserve the subject’s likeness from an authorized personal reference</label>
+<div class="prompt-actions"><button type="button" id="prompt-generate" class="download" disabled>Generate prompt</button></div>
+</section>
+<section class="builder-panel prompt-result" aria-labelledby="prompt-result-title">
+<h2 id="prompt-result-title">Your prompt</h2>
+<p id="prompt-result-status" class="prompt-status" role="status" aria-live="polite">Add a reference image to get started.</p>
+<label for="prompt-output" class="sr">Generated image prompt</label><textarea id="prompt-output" rows="17" placeholder="Your editable prompt will appear here"></textarea>
+<div class="prompt-actions"><button type="button" id="prompt-copy" class="download" disabled>Copy prompt</button><a class="secondary" id="prompt-download" download="makekit-image-prompt.txt" hidden>Save .txt</a></div>
+</section>
+</div>
+</main><footer><p>MakeKit · Powered by KryphoTechnologies</p><div class="footer-links"><a href="./">All tools</a><a href="research.html">About &amp; feedback</a></div></footer>
+</body></html>

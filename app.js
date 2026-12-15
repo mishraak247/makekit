@@ -1,7 +1,10 @@
 'use strict';
-const all=[...tools, ...fileTools,...variants, ...(window.MakeKitCatalog||[])];
+const privateTools=MakeKitCommunity.listPrivate().map(x=>MakeKitCommunity.toTool(x));
+const shared=MakeKitCommunity.sharedSpec(new URL(location.href).searchParams.get('custom'));
+const sharedTool=shared?MakeKitCommunity.toTool(shared,'shared'):null;
+const all=[...tools,...fileTools,...variants,...(window.MakeKitCatalog||[]),...privateTools,...(sharedTool?[sharedTool]:[])];
 const byId=new Map(all.map(t=>[t.id,t]));
-const categories=['Everyday','Data & code','Text','Creator utilities','Files','Images','PDFs','Color & CSS','Creator math','Dates & time','Quick conversions','Data workbench','Date laboratory','Research math','Color laboratory','GeoJSON & maps','AI utilities'];
+const categories=['My tools','Community','Shared tool','Document & research lab','Audio studio','Subtitles & captions','Everyday','Data & code','Text','Creator utilities','Files','Images','PDFs','Color & CSS','Creator math','Dates & time','Quick conversions','Data workbench','Date laboratory','Research math','Color laboratory','GeoJSON & maps','AI utilities'];
 const $=id=>document.getElementById(id);
 const make=(type,label)=>{const e=document.createElement(type);e.textContent=label;return e};
 const sub=t=>t.sub||({'Data & code':/JSON|CSV|TSV/.test(t.name)?'Structured data':/URL|HTML|Base64/.test(t.name)?'Encoding':'Code helpers',Text:/count|time|frequency/.test(t.name)?'Analysis':/Markdown/.test(t.name)?'Markdown':'Editing',Images:/Convert/.test(t.name)?'Convert & compress':'Edit image',PDFs:/Merge|Extract|Delete/.test(t.name)?'Page operations':'PDF utilities','Color & CSS':/CSS/.test(t.name)?'CSS generation':'Colors','Creator math':/Video|Frames|Print|Pixels|Aspect|Scale|Rem/.test(t.name)?'Production':'Everyday math','Dates & time':/timestamp|zone/.test(t.name)?'Timestamps & zones':'Dates & durations'}[t.group]||'Utilities');
@@ -12,7 +15,7 @@ function button(label,fn,active){const b=make('button',label);b.type='button';if
 function render(){
   const term=$('search').value.trim().normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().split(/\s+/).filter(Boolean), kind=$('kind').value;
   const listed=all.filter(t=>(kind==='all'||kind==='files'&&t.file||kind==='conversions'&&t.group==='Quick conversions')&&term.every(w=>lookup(t).includes(w)));
-  $('cats').replaceChildren(...['All',...categories].map(c=>{const b=button(c,()=>{state.category=c;state.sub='All';state.limit=48;render()},c===state.category);b.append(make('span',String(categoryCount(c))));return b}));
+  $('cats').replaceChildren(...['All',...new Set([...categories.filter(c=>categoryCount(c)>0),...all.map(t=>t.group)])].map(c=>{const b=button(c,()=>{state.category=c;state.sub='All';state.limit=48;render()},c===state.category);b.append(make('span',String(categoryCount(c))));return b}));
   const grouped=state.category==='All'?listed:listed.filter(t=>t.group===state.category);
   const groups=[...new Set(grouped.map(sub))];
   $('subs').replaceChildren(...(state.category!=='All'?['All',...groups].map(c=>button(c==='All'?'All subcategories':c,()=>{state.sub=c;state.limit=48;render()},c===state.sub)):[]));
@@ -30,7 +33,7 @@ function clear(){
   $('text-result').hidden=true;$('output').value='';$('result-state').textContent='';$('result-state').className='';
 }
 function show(t){
-  state.tool=t;state.revision++;clear();MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;$('run').disabled=false;$('files').value='';$('files-list').textContent='';
+  state.tool=t;state.revision++;clear();MakeKitUsage.hide();$('remove-private').hidden=!t.private;MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;$('run').disabled=false;$('files').value='';$('files-list').textContent='';
   $('d-title').textContent=t.name;$('d-group').textContent=t.group+' / '+sub(t);
   $('d-hint').textContent=t.hint||(t.file?'Files stay in your browser.':'Enter your input or fill in the example.');
   $('file-wrap').hidden=!t.file;$('files').multiple=!!t.multiple;
@@ -49,7 +52,7 @@ $('kind').addEventListener('change',()=>{state.category='All';state.sub='All';st
 $('more').addEventListener('click',()=>{const before=state.limit;state.limit+=48;render();$('cards').children[before]?.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!$('detail').open&&!$('support').open){e.preventDefault();$('search').focus()}});
 $('d-close').addEventListener('click',()=>$('detail').close());
-$('detail').addEventListener('close',()=>{state.revision++;clear();$('files').value='';$('input').value='';MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;});
+$('detail').addEventListener('close',()=>{state.revision++;clear();MakeKitUsage.hide();$('files').value='';$('input').value='';MakeKitFiles.clear($('extension-ready'));$('extension-ready').replaceChildren();$('extension-ready').hidden=true;});
 $('sample').addEventListener('click',()=>{$('input').value=state.tool.example||'';if(state.tool.paired)$('parameter2').value=state.tool.example2||'';$('input').focus()});
 $('files').addEventListener('change',()=>{$('files-list').textContent=[...$('files').files].map(x=>x.name).join(' · ')});
 $('form').addEventListener('submit',async e=>{
@@ -60,8 +63,8 @@ $('form').addEventListener('submit',async e=>{
     if(t.file&&!files.length)throw Error('Choose a file first.');
     if(t.multiple&&files.length<(t.minFiles||2))throw Error(t.id==='merge-pdfs'?'Select at least two PDFs.':'Select files first.');
     let op=t;
-    if(t.bundle){await loadMakeKitScript(t.bundle);const available=t.bundle==='token-tools.js'?window.MakeKitTokens?.tokenTools:t.bundle==='extras.js'?window.MakeKitExtras?.extraTools:t.bundle==='common.js'?window.MakeKitCommon?.commonTools:window.MakeKitEngines?.moreTools;op=available?.find(x=>x.id===t.id);if(!op)throw Error('The tool could not be loaded.');}
-    if(t.group==='PDFs')await loadMakeKitScript('vendor/pdf-lib.min.js');
+    if(t.bundle){await loadMakeKitScript(t.bundle);const available=({'token-tools.js':()=>window.MakeKitTokens?.tokenTools,'extras.js':()=>window.MakeKitExtras?.extraTools,'common.js':()=>window.MakeKitCommon?.commonTools,'doc-lab.js':()=>window.MakeKitDocumentLab?.docTools,'data-lab.js':()=>window.MakeKitDataLab?.dataTools,'media-lab.js':()=>window.MakeKitMediaLab?.mediaTools,'everyday-lab.js':()=>window.MakeKitEverydayLab?.everydayTools,'engines.js':()=>window.MakeKitEngines?.moreTools})[t.bundle]?.();op=available?.find(x=>x.id===t.id);if(!op)throw Error('The tool could not be loaded.');}
+    if(t.pdf||t.group==='PDFs')await loadMakeKitScript('vendor/pdf-lib.min.js');
     const x=await (t.file?op.run(files,v):op.run(v,$('parameter2').value));
     if(state.revision!==token)return;
     MakeKitUsage.record();
@@ -77,9 +80,14 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 
 const packaged=location.protocol==='chrome-extension:';
 $('edge-actions').hidden=packaged;
+$('remove-private').addEventListener('click',()=>{if(!state.tool?.private)return;const t=state.tool;try{MakeKitCommunity.deletePrivate(t.spec);byId.delete(t.id);const i=all.indexOf(t);if(i>=0)all.splice(i,1);$('detail').close();if(!categoryCount(state.category))state.category='All';render();}catch{$('result-state').textContent='Could not remove this tool from your browser.';}});
 $('builder-nav').hidden=packaged;
 $('builder-banner').hidden=packaged;
-$('tool-edge').addEventListener('click',async()=>{const current=state.tool;$('tool-edge').disabled=true;try{await loadMakeKitScript('exports.js');const file=await MakeKitExports.download({kind:'tool-edge',id:current.id});if(state.tool!==current||!$('detail').open)return;MakeKitFiles.mount($('extension-ready'),file.blob,file.name);$('result-state').textContent='ZIP ready. Tap Save ZIP, then follow the desktop Edge instructions.';}catch(e){$('result-state').textContent=e.message;$('result-state').className='error';}finally{$('tool-edge').disabled=false;}});
+$('tool-edge').addEventListener('click',async()=>{const current=state.tool;$('tool-edge').disabled=true;try{await loadMakeKitScript('exports.js');const file=await MakeKitExports.download(current.maker?{kind:'custom-edge',spec:current.spec}:{kind:'tool-edge',id:current.id});if(state.tool!==current||!$('detail').open)return;MakeKitFiles.mount($('extension-ready'),file.blob,file.name);$('result-state').textContent='ZIP ready. Tap Save ZIP, then follow the desktop Edge instructions.';}catch(e){$('result-state').textContent=e.message;$('result-state').className='error';}finally{$('tool-edge').disabled=false;}});
 const query=new URL(location.href).searchParams.get('q');if(query)$('search').value=query.slice(0,240);render();if(query)requestAnimationFrame(()=>$('catalog').scrollIntoView({block:'start'}));
+const picks=[['Table joins',t=>/join csv/i.test(t.name)],['PDF workbench',t=>/split pdf/i.test(t.name)],['Audio cleanup',t=>/normalize wav|normalize audio/i.test(t.name)],['Subtitles',t=>/subtitles to|srt to/i.test(t.name)],['Image prompts',null]];
+for(const [label,choose] of picks){if(!choose){const a=make('a',label);a.href='prompt.html';a.className='download';$('power-picks').append(a);continue;}const p=all.find(choose);if(p)$('power-picks').append(button(label,()=>show(p)));}
+if(!packaged&&/^https?:$/.test(location.protocol))fetch(new URL('./api/community-tools',location.href)).then(async r=>r.ok&&r.headers.get('content-type')?.includes('application/json')?r.json():null).then(v=>{for(const x of v?.tools||[]){try{const t=MakeKitCommunity.toTool(x,'community');if(!byId.has(t.id)){all.push(t);byId.set(t.id,t);}}catch{}}if(v?.tools?.length)render()}).catch(()=>{});
+if(sharedTool&&!packaged)show(sharedTool);
 const exportedTool=new URL(location.href).searchParams.get('tool');
 if(packaged&&byId.has(exportedTool))show(byId.get(exportedTool));

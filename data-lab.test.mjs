@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {dataTools} from './data-lab.mjs';
+const tools=new Map(dataTools.map(t=>[t.id.replace('lab-data-',''),t]));
+const run=(id,a,b)=>{assert.ok(tools.has(id),id);return tools.get(id).run(a,b);};
+assert.equal(dataTools.length,60);
+assert.equal(tools.size,dataTools.length);
+for(const t of dataTools){
+ const v=await t.run(t.example,t.example2);assert.ok(typeof v==='string'&&v.length,t.name);
+}
+const a='id,a\n1,A\n2,B\n4,D',b='id,b\n1,X\n3,Y';
+assert.equal(run('inner-join',a,b),'id,a,b\n1,A,X');
+assert.equal(run('left-join',a,b),'id,a,b\n1,A,X\n2,B,\n4,D,');
+assert.equal(run('full-join',a,b),'id,a,b\n1,A,X\n2,B,\n4,D,\n3,,Y');
+assert.equal(run('anti-join',a,b),'id,a\n2,B\n4,D');
+assert.equal(run('full-join','id,a\n,blank','id,b\n,other'),'id,a,b\n,blank,\n,,other');
+assert.equal(run('append',a,'b,id\n"with, comma",5'),'id,a,b\n1,A,\n2,B,\n4,D,\n5,,"with, comma"');
+assert.equal(run('columns','id,note\r\n7,"x\r\ny ""z"""','{"columns":["note","id"]}'),'note,id\n"x\r\ny ""z""",7');
+assert.equal(run('excel-safe','field,example\ntext,=1+1\nnum,-12.5\nhandle,@social'),"field,example\ntext,'=1+1\nnum,-12.5\nhandle,'@social");
+assert.throws(()=>run('trim','a,b\n1,2,3'),/same number/);
+assert.throws(()=>run('trim','a,b\n1,"a"x'),/closing quote/);
+assert.throws(()=>run('trim','a,b\n1,"unterminated'),/Unclosed/);
+assert.throws(()=>run('trim','a,a\n1,2'),/unique/);
+assert.throws(()=>run('trim','a\n'+Array(2501).fill('x').join('\n')),/2500/);
+assert.throws(()=>run('snapshots','id,value\n1,A\n1,B','id,value\n1,C'),/unique/);
+const t='id,v\n1,1\n2,2\n3,3\n4,4\n5,5';
+assert.equal(run('sample',t,'{"size":3,"seed":9}'),run('sample',t,'{"size":3,"seed":9}'));
+assert.equal(JSON.parse(run('regression','x,y\n0,1\n1,3\n2,5')).slope,2);
+assert.equal(JSON.parse(run('auc','label,score\n1,.8\n0,.1\n0,.2')).auc,1);
+assert.equal(JSON.parse(run('auc','label,score\n1,.2\n0,.2')).auc,.5);
+assert.equal(JSON.parse(run('spearman','a,b\n1,4\n2,3\n3,2\n4,1')).spearmanRho,-1);
+assert.equal(JSON.parse(run('kendall','a,b\n1,1\n2,2\n3,3')).tauB,1);
+assert.equal(JSON.parse(run('ks','1 2','3 4')).ksDistance,1);
+assert.deepEqual(JSON.parse(run('outliers-iqr','1 2 3 4 100')).flagged,[{position:5,value:100}]);
+console.log('PASS: 60 Data Lab examples and 22 representative correctness/edge assertions');

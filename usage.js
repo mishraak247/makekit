@@ -1,22 +1,26 @@
 'use strict';
 (function(){
-  const localKey='makekit-support-v2', limit=10;
-  let mem={};
-  const key=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');};
-  const read=()=>{let data=mem;try{data=JSON.parse(localStorage.getItem(localKey)||'{}');}catch{}return data&&data.date===key()?data:{date:key(),count:0,seen:false};};
-  const write=data=>{mem=data;try{localStorage.setItem(localKey,JSON.stringify(data));}catch{}};
-  const reminder=document.getElementById('support');
-  const close=()=>{if(reminder?.open)reminder.close()};
-  document.getElementById('support-close')?.addEventListener('click',close);
-  document.getElementById('support-dismiss')?.addEventListener('click',close);
-  for(const id of ['support-github','support-instagram'])document.getElementById(id)?.addEventListener('click',close);
-  window.MakeKitUsage={
-    record(){
-      if(location.protocol==='chrome-extension:'||location.protocol==='file:'||!reminder)return;
-      const d=read(),count=Math.min((Number(d.count)||0)+1,limit);
-      const show=count>=limit&&!d.seen;
-      write({...d,count,seen:d.seen||show});
-      if(show&&!reminder.open)reminder.showModal();
-    }
-  };
+ let panel=document.getElementById('support');
+ const hide=()=>{if(panel)panel.hidden=true};
+ function create(){
+  if(panel)return panel;
+  panel=document.createElement('aside');panel.id='support';panel.className='support-nudge';panel.hidden=true;panel.setAttribute('aria-label','Optional support links');
+  const h=document.createElement('strong');h.textContent='Enjoying MakeKit?';
+  const b=document.createElement('p');b.textContent='Visit MakeKit on GitHub or Instagram. This is optional.';
+  const links=document.createElement('div');links.className='actions';
+  for(const [id,name,url] of [['support-github','GitHub','https://github.com/mishraak247/makekit'],['support-instagram','Instagram','https://www.instagram.com/hxrshmishra09']]){
+   const a=document.createElement('a');a.id=id;a.href=url;a.textContent=name;a.target='_blank';a.rel='noopener noreferrer';a.addEventListener('click',hide);links.append(a);
+  }
+  const no=document.createElement('button');no.id='support-dismiss';no.type='button';no.textContent='Not now';no.addEventListener('click',hide);links.append(no);
+  panel.append(h,b,links);document.body.append(panel);return panel;
+ }
+ window.MakeKitUsage={
+   record(){
+    if(location.protocol==='chrome-extension:'||location.protocol==='file:')return;
+    queueMicrotask(()=>{
+      const p=create(),open=document.querySelector('dialog[open]'),host=open||document.body;
+      host.append(p);p.classList.toggle('support-floating',!open);p.hidden=false;
+    });
+   },hide
+ };
 })();

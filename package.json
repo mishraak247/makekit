@@ -23,6 +23,6 @@
   "name": "makekit",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test.cjs && node test-release.mjs"
+    "test": "node test.cjs && node test-release.mjs && node generator-tests.mjs && node doc-lab-test.mjs && node data-lab.test.mjs && node media-lab-test.mjs && node --test everyday-lab.test.mjs && node prompt-tests.cjs"
   }
 }

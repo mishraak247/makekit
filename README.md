@@ -2,7 +2,7 @@
 
 Powered by KryphoTechnologies.
 
-Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 529 direct tools (100 core tools, 100 conversion presets, 300 additional utilities, and 29 common-task additions), plus three separate builders. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and a dismissible once-per-day support reminder after 10 successful online runs. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
+Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 729 direct tools (100 core tools, 100 conversion presets, 300 additional utilities, and 29 common-task additions, and 200 advanced lab utilities), plus three separate builders. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and an optional nonblocking support card after successful online tool use. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ Free, MIT-licensed browser toolbox for developers, creators, researchers and AI 
 
 ## Publish under a project-only address
 
-Put the source in a dedicated GitHub repository; do not put credentials in the repository. For a free project-only address, create a Git-integrated Cloudflare Pages project with the project name (the .pages.dev address is assigned based on availability). Use npm run build, dist as the output directory, and the repository root as the root directory. No serverless functions, OAuth setup, or environment variables are required for deployment. Browser-side downloads are generated on the device; catalog exports fetch the site’s own static assets.
+Put the source in a dedicated GitHub repository; do not put credentials in the repository. For a free project-only address, create a Git-integrated Cloudflare Pages project with the project name (the .pages.dev address is assigned based on availability). Use npm run build, dist as the output directory, and the repository root as the root directory. Core tools don’t require login, a database, or environment variables. Browser-side downloads are generated on the device. Public catalog submissions require a Cloudflare Pages D1 binding, see below.
 
 ## Edge extensions
 
@@ -22,3 +22,9 @@ Click a catalog tool, then Export as Edge extension, or build a small extension 
 - Cloudflare Pages: https://developers.cloudflare.com/pages/get-started/git-integration/
 - Browser ZIP library: https://github.com/101arrowz/fflate
 - Microsoft Edge local extension install: https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading
+
+## Generators and public submissions
+
+Tool Generator runs a list of built-in operations only. Private tools stay in the current browser; share links encode the tool name and steps, not inputs. The Skill Generator produces editable SKILL.md and a setup ZIP for a chosen agent, using local workflow templates. Prompt Generator measures visual details locally; semantic suggestions are optional and depend on an already-installed compatible browser model. No hosted model or account is required.
+
+To enable public submission on Cloudflare Pages, create a dedicated D1 database and apply community-schema.sql. Bind it as COMMUNITY_DB on the MakeKit Pages project and set a private, randomly generated COMMUNITY_RATE_SALT in production. Deploy again. Visitors can submit only a name and allowlisted Operations, not scripts or sample input. Review pending rows in the authenticated Cloudflare dashboard and approve only the selected IDs using the example query. Approved entries appear in Community. The API throttles submission using a daily pseudonymous hash and caps the pending queue; avoid retaining rejected records indefinitely.
