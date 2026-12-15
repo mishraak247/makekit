@@ -4,9 +4,11 @@ Powered by KryphoTechnologies.
 
 **[Open MakeKit Hub](https://makekit-hub.pages.dev/)**. The [previous address](https://makekit-dr5.pages.dev/) redirects here. Drafts and settings stored in a browser at the old address do not transfer automatically.
 
-Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 1,023 built-in catalog entries, plus Workbench workflows and three separate builders. Repo Finder is an independent open-source project directory. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and an optional nonblocking support card after successful online tool use. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
+Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 1,039 built-in catalog entries, plus Workbench workflows and three separate builders. Repo Finder is an independent open-source project directory. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and an optional nonblocking support card after successful online tool use. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
 
 New document conversions: export an XLSX worksheet to CSV, extract text from a mix of digital and scanned PDF pages with English OCR, or save original JPEG resources embedded in a PDF. Files stay on the device. The OCR browser regression can optionally be run with `MAKEKIT_TEST_CHROMIUM=/path/to/chromium node mixed-pdf.browser-test.mjs` after building.
+
+The 16-tool release adds local document OCR and visual comparison, typed workbook export, developer input checks, creator downloads, private calendar and contact conversion, and printable label sheets. Run the optional document-browser regressions with `MAKEKIT_TEST_CHROMIUM=chromium node documents-batch.browser-test.mjs` after building.
 
 ## Run locally
 

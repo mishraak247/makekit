@@ -27,6 +27,6 @@
   "name": "makekit",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test.cjs && node test-release.mjs && node generator-tests.mjs && node doc-lab-test.mjs && node data-lab.test.mjs && node media-lab-test.mjs && node --test everyday-lab.test.mjs && node prompt-tests.cjs && node career.test.mjs && node doc-pro.test.mjs && node --test data-pro.test.mjs everyday-pro.test.mjs && node ai-pro.test.mjs && node --test workbench-csv.test.mjs && node workbench-creator.test.mjs && node form-photo.test.mjs && node doc-discovery.test.mjs && node doc-discovery.pdfjs.test.mjs && node --test daily-next.test.mjs && node --test video-link.test.mjs spreadsheet-dates.test.mjs fillable-pdf.test.mjs pdf-original-jpeg.test.mjs"
+    "test": "node test.cjs && node test-release.mjs && node generator-tests.mjs && node doc-lab-test.mjs && node data-lab.test.mjs && node media-lab-test.mjs && node --test everyday-lab.test.mjs && node prompt-tests.cjs && node career.test.mjs && node doc-pro.test.mjs && node --test data-pro.test.mjs everyday-pro.test.mjs && node ai-pro.test.mjs && node --test workbench-csv.test.mjs && node workbench-creator.test.mjs && node form-photo.test.mjs && node doc-discovery.test.mjs && node doc-discovery.pdfjs.test.mjs && node --test daily-next.test.mjs && node --test video-link.test.mjs spreadsheet-dates.test.mjs fillable-pdf.test.mjs pdf-original-jpeg.test.mjs printable-labels.test.mjs data-batch.test.mjs everyday-release.test.mjs creator-batch.test.mjs"
   }
 }
