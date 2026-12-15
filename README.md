@@ -2,7 +2,7 @@
 
 Powered by KryphoTechnologies.
 
-**[Open MakeKit Hub](https://makekit-hub.pages.dev/)**. The [previous address](https://makekit-dr5.pages.dev/) remains available for anyone with drafts or settings saved on that address in their browser.
+**[Open MakeKit Hub](https://makekit-hub.pages.dev/)**. The [previous address](https://makekit-dr5.pages.dev/) redirects here. Drafts and settings stored in a browser at the old address do not transfer automatically.
 
 Free, MIT-licensed browser toolbox for developers, creators, researchers and AI users. 1,018 built-in catalog entries, plus Workbench workflows and three separate builders. Repo Finder is an independent open-source project directory. Includes a project-only design, search, categories, subcategories, GitHub and Instagram credits, and an optional nonblocking support card after successful online tool use. No accounts or subscriptions. Search is always in the header. The default catalog order is editorial, putting broad everyday tasks first without tracking searches or tool runs on a server. Advanced libraries are loaded only when needed. Light, Dark and System appearances are saved on the device.
 
