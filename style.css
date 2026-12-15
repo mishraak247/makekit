@@ -139,3 +139,27 @@ body .top-shell .top:has(.header-query) .header-query{background:#fcf3e9;color:#
 footer .brand-rights{display:block;color:var(--muted);font-size:.75rem;line-height:1.4}
 footer>p:has(+.brand-rights){margin-bottom:0}
 footer>.brand-rights{flex:1 1 230px}
+
+/* Visible, non-modal support pop-up after a successful run. */
+.support-nudge.support-popover{
+  position:fixed;z-index:12;inset:max(12px,env(safe-area-inset-top)) 0 auto;
+  width:min(370px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);
+  margin:0 auto;padding:12px 14px;overflow:auto;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;
+  color:var(--ink);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--amber);
+  border-radius:16px;box-shadow:0 12px 32px #17100c47;animation:makekit-support-in .2s ease-out both;
+}
+.support-nudge.support-popover[hidden]{display:none}
+.support-popover strong{font-size:1rem;line-height:1.25}
+.support-popover p,.support-popover .actions{grid-column:1/-1;margin:0}
+.support-popover .actions{gap:12px}
+.support-popover a{display:inline-flex;align-items:center;min-height:36px;text-underline-offset:.2em}
+.support-popover #support-dismiss{
+  min-height:40px;padding:0 12px;margin:0;border:1px solid var(--line);
+  border-radius:999px;background:var(--quiet-bg);color:var(--ink);font:inherit;font-size:.84rem;font-weight:700;
+}
+@keyframes makekit-support-in{
+  from{opacity:0;transform:translateY(-10px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.support-nudge.support-popover{animation:none}}
