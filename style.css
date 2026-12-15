@@ -136,3 +136,6 @@ body .top-shell .top:has(.header-query) .header-query{background:#fcf3e9;color:#
 .hero-explore:hover{background:#f0b47f2a}
 
 .hero-choices{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+footer .brand-rights{display:block;color:var(--muted);font-size:.75rem;line-height:1.4}
+footer>p:has(+.brand-rights){margin-bottom:0}
+footer>.brand-rights{flex:1 1 230px}
