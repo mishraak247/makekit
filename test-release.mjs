@@ -47,11 +47,18 @@ for(const page of ['index.html','builders.html','research.html']){
 }
 assert.equal(commonTools.length,13);
 const allCatalog=JSON.parse(await fs.readFile('dist/catalog.json','utf8'));
-assert.equal(allCatalog.length,1020);
+assert.equal(allCatalog.length,1023);
+const lazySource=await fs.readFile('dist/lazy.js','utf8'), appSource=await fs.readFile('dist/app.js','utf8');
+for(const [id,bundle] of [['xlsx-sheet-csv','spreadsheet-xlsx.js'],['mixed-pdf-native-ocr-text','mixed-pdf.js'],['pdf-original-jpegs','pdf-original-jpeg.js']]){
+ assert.equal(allCatalog.find(t=>t.id===id)?.offlineExport,false,id);
+ assert.ok(lazySource.includes("'"+bundle+"'")&&appSource.includes("'"+bundle+"'"),id);
+ assert.ok((await assets(bundle)).length>0,id);
+}
+
 assert.deepEqual(ranking.rank(allCatalog).slice(0,4).map(x=>x.id),['new-qr','merge-pdfs','new-images-pdf','common-calculator']);
 assert.equal(ranking.rank(allCatalog,['regex'])[0].id,'common-regex');
 const allSorted=ranking.rank(allCatalog);
-assert.equal(new Set(allSorted.map(x=>x.id)).size,1020);
+assert.equal(new Set(allSorted.map(x=>x.id)).size,1023);
 for(const t of commonTools.filter(x=>!x.file&&x.id!=='common-xml-json'))assert.ok(String(await t.run(t.example,t.example2||'')).length,t.name);
 const common=id=>commonTools.find(t=>t.id==='common-'+id);
 assert.equal(common('calculator').run('4*(6-2)-8/2'),'12');
