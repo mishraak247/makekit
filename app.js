@@ -52,7 +52,7 @@ $('detail').addEventListener('close',()=>{state.revision++;clear();$('files').va
 $('sample').addEventListener('click',()=>{$('input').value=state.tool.example||'';$('input').focus()});
 $('files').addEventListener('change',()=>{$('files-list').textContent=[...$('files').files].map(x=>x.name).join(' · ')});
 $('form').addEventListener('submit',async e=>{
-  e.preventDefault();if(!MakeKitUsage.allow())return;clear();const token=++state.revision,t=state.tool,v=$('input').value;
+  e.preventDefault();clear();const token=++state.revision,t=state.tool,v=$('input').value;
   $('run').disabled=true;$('result-state').textContent='Working…';
   try{
     const files=[...$('files').files];
@@ -74,7 +74,7 @@ const packaged=location.protocol==='chrome-extension:';
 $('edge-actions').hidden=packaged;
 $('builder-nav').hidden=packaged;
 $('builder-banner').hidden=packaged;
-$('tool-edge').addEventListener('click',async()=>{const current=state.tool;$('tool-edge').disabled=true;try{await MakeKitExport({kind:'tool-edge',id:current.id});$('result-state').textContent='Extension ZIP download started. Extract it and follow the desktop Edge instructions.';}catch(e){$('result-state').textContent=e.message;$('result-state').className='error';}finally{$('tool-edge').disabled=false;}});
+$('tool-edge').addEventListener('click',async()=>{const current=state.tool;$('tool-edge').disabled=true;try{await MakeKitExports.download({kind:'tool-edge',id:current.id});$('result-state').textContent='Extension ZIP download started. Extract it and follow the desktop Edge instructions.';}catch(e){$('result-state').textContent=e.message;$('result-state').className='error';}finally{$('tool-edge').disabled=false;}});
 render();
 const exportedTool=new URL(location.href).searchParams.get('tool');
 if(packaged&&byId.has(exportedTool))show(byId.get(exportedTool));

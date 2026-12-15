@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "@supabase/supabase-js": "2.89.0",
     "@turf/turf": "7.3.4",
     "culori": "4.0.2",
     "date-fns": "4.1.0",
