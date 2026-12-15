@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Search · MakeKit</title><meta name="description" content="Find openings, tailor your résumé, prepare for interviews, and track applications privately.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="jobs.css">
+  <script defer src="theme.js"></script><script defer src="usage.js"></script><script defer src="jobs.js"></script>
+</head>
+<body>
+<a class="skip" href="#job-main">Skip to Job Search</a>
+<div class="top-shell"><header class="top"><a class="brand" href="./"><img class="brand-mark" src="logo.svg" width="39" height="39" alt=""> MakeKit</a><nav aria-label="Workspace"><a href="./#catalog">All tools</a><a href="jobs.html" aria-current="page">Job Search</a><label class="theme-switch"><span class="sr">Color theme</span><select data-theme-picker aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></nav><form class="query header-query" role="search" action="./"><label class="sr" for="jobs-search">Search all tools</label><span aria-hidden="true">⌕</span><input id="jobs-search" type="search" name="q" placeholder="Search all tools…" enterkeyhint="search"><button type="submit">Find</button></form></header></div>
+<main id="job-main">
+  <section class="builder-intro"><p class="eyebrow">MAKEKIT · CAREER WORKBENCH</p><h1>Find your next job.</h1><p>Find openings, tailor your application, prepare for interviews, and compare offers. The tracker lives on this device. Your résumé and notes stay in your browser.</p></section>
+  <section class="jobs-grid" aria-label="Recommended career tools">
+    <div class="builder-panel"><p class="eyebrow">01 · FIND</p><h2>Search better</h2><p>Find employers and solid opportunities without scraping job boards.</p><ul><li><a href="./?tool=career-search-query">Build a job search query</a></li><li><a href="./?tool=career-requirements">Separate required and preferred skills</a></li><li><a href="./?tool=career-posting-flags">Check posting text for red flags</a></li></ul></div>
+    <div class="builder-panel"><p class="eyebrow">02 · APPLY</p><h2>Make your case</h2><p>Build a résumé from what you’ve actually done and compare it to an opening.</p><ul><li><a href="./?tool=career-resume">Generate a résumé</a></li><li><a href="./?tool=career-job-overlap">Compare your résumé to a job description</a></li><li><a href="./?tool=career-skill-coverage">Map your evidence to required skills</a></li></ul></div>
+    <div class="builder-panel"><p class="eyebrow">03 · INTERVIEW</p><h2>Prepare answers</h2><p>Use your own examples to practice concise answers and check your timing.</p><ul><li><a href="./?tool=career-star">Build an interview story</a></li><li><a href="./?tool=career-interview-time">Estimate speaking time</a></li><li><a href="./?tool=career-interview-weighted">Score a practice answer</a></li></ul></div>
+    <div class="builder-panel"><p class="eyebrow">04 · DECIDE</p><h2>Compare offers</h2><p>Weigh salary, work arrangements, and logistics using numbers you provide.</p><ul><li><a href="./?tool=career-offer-cash">Compare first-year and recurring cash</a></li><li><a href="./?tool=career-offer-noncash">Score the parts you can’t price</a></li><li><a href="./?tool=career-commute">Estimate a commute’s time and cost</a></li></ul></div>
+  </section>
+  <p><a class="download" href="./?category=Job%20Search">Browse all Job Search tools</a></p>
+  <section class="builder-panel" id="tracker"><p class="eyebrow">PRIVATE · SAVED ON THIS DEVICE</p><h2>Application tracker</h2><p>Add a role, move it through your pipeline, and export a backup. No reminders or applications are sent automatically.</p>
+    <form id="job-form" class="job-fields">
+      <label>Company<input name="company" maxlength="100" required autocomplete="organization"></label>
+      <label>Role<input name="role" maxlength="120" required></label>
+      <label>Posting link (optional)<input name="url" type="url" maxlength="500" placeholder="https://"></label>
+      <label>Follow-up date (optional)<input name="followup" type="date"></label>
+      <label>Stage<select name="stage"><option>Saved</option><option>Applied</option><option>Interviewing</option><option>Offer</option><option>Closed</option></select></label>
+      <div class="actions"><button type="submit">Save role</button></div>
+    </form>
+    <p id="job-status" role="status"></p><ul id="job-list" class="job-list"></ul>
+    <div class="actions"><button type="button" id="job-export" disabled>Download backup</button><label>Restore from backup <input id="job-import" type="file" accept=".json,application/json"></label></div>
+  </section>
+  <section class="builder-banner"><p class="eyebrow">OFFICIAL RESOURCES</p><h2>Find listings and research careers</h2><ul><li><a href="https://ncs.gov.in/" rel="noopener noreferrer">National Career Service (India)</a></li><li><a href="https://www.dol.gov/agencies/eta/job-seekers" rel="noopener noreferrer">U.S. Department of Labor job seeker resources</a></li><li><a href="https://www.onetonline.org/help/online/find_occ" rel="noopener noreferrer">O*NET occupation explorer</a></li><li><a href="https://consumer.ftc.gov/all-scams/job-scams" rel="noopener noreferrer">FTC guidance on job scams</a></li></ul><p>MakeKit does not host or verify live job listings. These resources open the official services.</p></section>
+</main>
+<footer><div><a class="brand" href="./"><img class="brand-mark" src="logo.svg" width="39" height="39" alt=""> MakeKit</a><p>Powered by KryphoTechnologies</p></div><div><a href="./research.html#about">About &amp; feedback</a></div></footer>
+</body></html>

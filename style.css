@@ -82,3 +82,57 @@ body .top-shell .top:has(.header-query) .header-query{
   body .top-shell .top .theme-switch select{min-height:40px}
   #catalog{scroll-margin-top:170px}
 }
+
+/* MakeKit's stone palette: warm paper, amber details, and a quiet mineral texture. */
+:root{
+  --ink:#292420;--muted:#60534a;--cream:#e7ded4;--paper:#f9f5ef;--line:#d3c6b9;
+  --fern:#322820;--green:#805224;--lime:#f4bf8d;--hero-bg:#30251f;--hero-text:#fff7ef;
+  --hero-faint:#edddd0;--hero-art:#f6bb83;--select-bg:#eddbca;--quiet-bg:#f1e8de;
+  --hover:#f1e5d8;--surface-in:#fffaf4;--focus:#9a4e17;--error:#a12b26;
+  --stone-top:#f9f2e9;--stone-bottom:#c7b8aa;--stone-edge:#fff9f0;--stone-glass:#f9f3eddd;
+  --amber:#ed9b4d;--amber-ink:#2e1b0c;--capsule:#28211e;--capsule-sub:#3b302a;
+  --stone-shadow:0 6px 18px #49332313;
+}
+:root[data-theme=dark]{
+  --ink:#f8eee5;--muted:#d2c2b5;--cream:#241e1b;--paper:#322a25;--line:#5c4b40;
+  --fern:#ebbb90;--green:#f0bc8c;--lime:#f0c6a3;--hero-bg:#392a21;--hero-text:#fff2e7;
+  --hero-faint:#f0dcca;--hero-art:#f7b47a;--select-bg:#544137;--quiet-bg:#302722;
+  --hover:#48372e;--surface-in:#29211d;--focus:#f3ae72;--error:#ffb0a5;
+  --stone-top:#392d26;--stone-bottom:#231d1a;--stone-edge:#5b493e;--stone-glass:#392e27ee;
+  --amber:#f3ad6a;--capsule:#26201d;--capsule-sub:#40342d;--stone-shadow:0 6px 18px #0f0a081f;
+}
+body{
+  background:radial-gradient(ellipse at 76% 0,var(--stone-top),transparent 65%),
+  linear-gradient(154deg,var(--cream) 12%,var(--stone-bottom) 100%);
+  background-attachment:fixed;
+}
+.hero{
+  background:radial-gradient(ellipse at 84% 2%,#b57d4b3d,transparent 57%),var(--hero-bg);
+  border:1px solid #ead2bd36;box-shadow:var(--stone-shadow);border-radius:28px
+}
+.hero .grain{opacity:.085}
+.card,.builder-panel,.builder-banner,.support-nudge,.maker-publish,aside{
+  border-color:var(--stone-edge);box-shadow:var(--stone-shadow);
+}
+.card{background:var(--stone-glass);border-radius:17px}
+.builder-panel,.builder-banner,aside,.support-nudge{background:var(--stone-glass);border-radius:24px}
+dialog{border:1px solid var(--stone-edge);border-radius:24px;box-shadow:0 20px 50px #1f140f38}
+#cats button[aria-pressed=true],.subcats button[aria-pressed=true]{
+  background:var(--capsule);color:#fff4eb;border-color:var(--capsule);
+}
+#cats button[aria-pressed=true] span{color:#ffbf86}
+:root .card:hover,:root #cats button:not([aria-pressed=true]):hover,:root .subcats button:not([aria-pressed=true]):hover{background:var(--hover)}
+body .top-shell .top:has(.header-query),body>header.top{background:var(--capsule);box-shadow:0 7px 19px #2b1e1838}
+.top nav a:hover,.top nav a[aria-current=page]{background:#fff1e424}
+body .top-shell .top .theme-switch select{background:var(--capsule-sub)}
+body .top-shell .top:has(.header-query) .header-query{background:#fcf3e9;color:#29211b}
+.top .header-query input{color:#29211b}
+.top .header-query input::placeholder{color:#645045}
+.top .header-query button{background:var(--amber);color:var(--amber-ink)}
+.top :is(a,select,button,input):focus-visible{outline-color:#ffc18e}
+.top .header-query :is(input,button):focus-visible{outline-color:#914813}
+#run,.download{background:var(--fern);color:var(--paper);border-radius:999px}
+.hero-explore{border:1px solid #f0b47f9e;border-radius:999px;padding:.45rem .85rem;color:var(--hero-text);text-decoration:none}
+.hero-explore:hover{background:#f0b47f2a}
+
+.hero-choices{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
