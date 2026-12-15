@@ -1,7 +1,9 @@
 {
   "dependencies": {
+    "@ai-sdk/google": "4.0.139",
     "@tesseract.js-data/eng": "1.0.0",
     "@turf/turf": "7.3.4",
+    "ai": "7.1.5",
     "cron-parser": "5.10.7",
     "culori": "4.0.2",
     "date-fns": "4.1.0",

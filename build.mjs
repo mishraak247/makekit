@@ -31,7 +31,7 @@ const newPacks=[['daily-next','MakeKitDailyNext',dailyNextTools],['doc-next','Ma
 const newTools=newPacks.flatMap(([, , items])=>items);
 const all=[...tools,...fileTools,...variants,...moreTools,...tokenTools,...extraTools,...commonTools,...docTools,...dataTools,...mediaTools,...everydayTools,...newTools,...videoLinkTools];
 if(all.length!==1018||new Set(all.map(t=>t.id)).size!==all.length)throw Error('Catalog count or unique IDs failed.');
-const files=['index.html','assistant.html','assistant.css','video-download.html','video-download.css','repos.html','repos.css','repos.js','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
+const files=['index.html','assistant.html','assistant.css','assistant-launch.js','assistant-orb.png','video-download.html','video-download.css','repos.html','repos.css','repos.js','workbench.html','workbench.css','jobs.html','jobs.css','jobs.js','builders.html','research.html','style.css','core.js','files.js','expansion.js','app.js','usage.js','theme.js','lazy.js','save-files.js','ranking.js','logo.svg','logo-alt.svg','skills.html','skills-ui.js','prompt.html','prompt.js','prompt.css','builders.js','LICENSE'];
 await fs.mkdir('dist',{recursive:true});
 for(const f of files)await fs.copyFile(f,path.join('dist',f));
 await fs.mkdir('dist/vendor',{recursive:true});

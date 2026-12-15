@@ -5,7 +5,7 @@ import {createFinder,looksSecret} from './assistant-core.mjs';
 import {onRequestGet,onRequestPost} from './functions/api/assistant.js';
 const data=JSON.parse(await fs.readFile('dist/catalog.json','utf8')),find=createFinder(data);
 const endpoint='https://makekit.example/api/assistant';
-const request=(question,origin='https://makekit.example')=>new Request(endpoint,{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({question})});
+const request=(question,origin='https://makekit.example')=>new Request(endpoint,{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({question,consent:true})});
 const makeEnv=(enabled=true,budget=1)=>({ASSISTANT_GEMINI_ENABLED:enabled?'1':'0',GEMINI_API_KEY:'fixture-not-a-real-key-0000000',GEMINI_MODEL:'gemini-fixture',ASSETS:{async fetch(){return Response.json(data)}},COMMUNITY_DB:{prepare(sql){assert.match(sql,/ON CONFLICT\(day\).*WHERE used < \?/);return {bind(day,cap){assert.match(day,/^\d{4}-\d\d-\d\d$/);assert.equal(cap,15);return {async first(){return budget?{used:1}:null}}}}}}});
 test('tool recommendations prioritize actual tools and workspace destinations',()=>{
  const cases=[['Merge three PDFs','merge-pdfs'],['Read a QR code from a screenshot','mobile-qr-reader'],['Batch resize photos','creator-pack'],['Clean duplicate rows in a CSV','csv-rescue'],['Extract text from a PDF','discovery-pdf-text'],['Show GitHub repositories','repo-finder'],['download mp4 video','direct-video-download']];
@@ -36,10 +36,10 @@ test('keeps the key server-side and sends only question plus grounded tool match
  const old=globalThis.fetch;let calls=0;
  globalThis.fetch=async(url,o)=>{
   calls++;assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-fixture:generateContent');
-  assert.equal(o.headers['x-goog-api-key'],makeEnv().GEMINI_API_KEY);assert.equal(o.redirect,'error');
-  const body=JSON.parse(o.body);const p=JSON.parse(body.contents[0].parts[0].text);
+  assert.equal(new Headers(o.headers).get('x-goog-api-key'),makeEnv().GEMINI_API_KEY);assert.equal(o.redirect,'error');
+  const body=JSON.parse(o.body);const p=JSON.parse(body.contents.at(-1).parts[0].text);
   assert.equal(p.question,'merge pdf');assert.match(p.catalogMatches[0].name,/Merge PDFs/);assert(!o.body.includes(makeEnv().GEMINI_API_KEY));
-  return Response.json({candidates:[{content:{parts:[{thought:true,text:'thought not shown'},{text:'Open Merge PDFs.'}]}}]});
+  return Response.json({candidates:[{index:0,finishReason:'STOP',content:{role:'model',parts:[{thought:true,text:'thought not shown'},{text:'Open Merge PDFs.'}]}}],usageMetadata:{promptTokenCount:10,candidatesTokenCount:5,totalTokenCount:15}});
  };
  try {
   const r=await onRequestPost({request:request('merge pdf'),env:makeEnv()});
