@@ -1,0 +1,6 @@
+[
+ {"name":"Calculate a circular mean","id":"circular-mean-worksheet","input":"{\"unit\":\"degrees\",\"angles\":[0,360]}","download":true,"exact":"unit,count,mean_direction,mean_resultant_length\ndegrees,2,0,1\n"},
+ {"name":"Calculate Cramér’s V from counts","id":"cramers-v-worksheet","input":"[[10,0],[0,10]]","download":true,"exact":"row,column,observed,expected,total,chi_square,degrees_of_freedom,cramers_v\n1,1,10,5,20,20,1,1\n1,2,0,5,20,20,1,1\n2,1,0,5,20,20,1,1\n2,2,10,5,20,20,1,1\n"},
+ {"name":"Generate Hann or Blackman window coefficients","id":"hann-blackman-window","input":"{\"kind\":\"hann\",\"mode\":\"periodic\",\"length\":2}","download":true,"exact":"index,coefficient,coherent_gain\n0,0,0.5\n1,1,0.5\n"},
+ {"name":"Resample using previous-value hold","id":"sample-and-hold-timeline","input":"{\"samples\":[[0,0],[3,1]],\"times\":[-1,2,3,4]}","download":true,"exact":"query_time,source_time,held_value\n-1,,\n2,0,0\n3,3,1\n4,3,1\n"}
+]
