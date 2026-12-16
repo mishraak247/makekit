@@ -1,0 +1,8 @@
+import { zipSync, strToU8 } from 'fflate';
+export const archive=object=>zipSync(Object.fromEntries(Object.entries(object).map(([k,v])=>[k,strToU8(v)])));
+export const wordXml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body><w:p><w:hyperlink r:id="rId1" w:anchor="detail"><w:r><w:t>Reference</w:t></w:r></w:hyperlink><w:hyperlink w:anchor="part2"><w:r><w:t>Go inside</w:t></w:r></w:hyperlink><w:hyperlink r:id="rId2"><w:r><w:t>Unknown</w:t></w:r></w:hyperlink></w:p></w:body></w:document>';
+export const relXml='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.invalid/a?x=1&amp;y=2" TargetMode="External"/></Relationships>';
+export const docx=archive({'word/document.xml':wordXml,'word/_rels/document.xml.rels':relXml});
+export const containerXml='<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>';
+export const packageXml='<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="present" href="a%20b.xhtml#one" media-type="application/xhtml+xml"/><item id="missing" href="missing.xhtml" media-type="application/xhtml+xml"/><item id="remote" href="https://example.invalid/pixel" media-type="image/png"/></manifest><spine><itemref idref="present"/><itemref idref="missing"/><itemref idref="ghost"/></spine></package>';
+export const epub=archive({'mimetype':'application/epub+zip','META-INF/container.xml':containerXml,'OPS/book.opf':packageXml,'OPS/a b.xhtml':'chapter'});
