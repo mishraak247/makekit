@@ -1,7 +1,12 @@
+import {urgentAudit3Tools} from './urgent-audit3.mjs';
+import {urgentFocus3Tools} from './urgent-focus3.mjs';
+import {urgentFlac3Tools} from './urgent-flac3.mjs';
+import {urgentEmlTools} from './urgent-eml3.mjs';
+import {urgentGrid3Tools} from './urgent-grid3.mjs';
 import {fastReferenceTools} from './fast-reference-tools.mjs';
 import {urgentDocs2Tools} from './urgent-docs2.mjs';
 import {urgentCreator2Tools} from './urgent-creator2.mjs';
 import {urgentData2Tools} from './urgent-data2.mjs';
 import {urgentEveryday2Tools} from './urgent-everyday2.mjs';
 import {urgentMath2Tools} from './urgent-math2.mjs';
-export const fastTools=[...fastReferenceTools,...urgentDocs2Tools,...urgentCreator2Tools,...urgentData2Tools,...urgentEveryday2Tools,...urgentMath2Tools];
+export const fastTools=[...urgentAudit3Tools,...urgentFocus3Tools,...urgentFlac3Tools,...urgentEmlTools,...urgentGrid3Tools,...fastReferenceTools,...urgentDocs2Tools,...urgentCreator2Tools,...urgentData2Tools,...urgentEveryday2Tools,...urgentMath2Tools];
