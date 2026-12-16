@@ -1,3 +1,4 @@
+import {urgentDocTools} from './urgent-docs.mjs';
 import {zipSync,strToU8} from 'fflate';
 import {createWorker,OEM,PSM} from 'tesseract.js';
 const MB=1048576,assetBase=typeof document==='undefined'?null:document.currentScript?.src||document.baseURI,accept='.pdf,application/pdf';
@@ -136,3 +137,5 @@ export const documentsBatchTools=[
  tool('batch-csv-typed-xlsx','Export CSV or TSV as a typed Excel workbook','Spreadsheets',xlsx,{accept:'.csv,.tsv,text/csv,text/tab-separated-values',param:'Optional JSON types keyed by column header',example:'',hint:'Unspecified columns stay literal text, including formula-like values. Explicit types: number, boolean, or text. Supply a UTF-8 CSV or .tsv file.'}),
  tool('batch-pdf-visual-compare','Compare two PDFs visually','PDF reading',compare,{multiple:true,minFiles:2,param:'Pixel color tolerance from 0 to 120 (default 18)',hint:'Downloads a ZIP with the report and pink pixel masks. Compares page images in order at reduced resolution; does not compare annotations or prove identical PDF content.'}),
 ];
+
+documentsBatchTools.push(...urgentDocTools);

@@ -1,3 +1,4 @@
+import {geoNextTools} from './geo-next-tools.mjs';
 import MarkdownIt from 'markdown-it';
 const insist=(b,m)=>{if(!b)throw Error(m)}, own=(o,k)=>Object.hasOwn(o,k), obj=o=>o!==null&&typeof o==='object', esc=k=>k.replaceAll('~','~0').replaceAll('/','~1');
 const json=v=>JSON.stringify(v,null,2);
@@ -91,3 +92,5 @@ const defs=[
  ['json-patch-apply','Apply an RFC 6902 JSON Patch','JSON quality','Apply add, remove, replace, move, copy, and test locally; a failed operation returns no partial result.','{"items":[1]}',(a,b)=>applyJsonPatch(read(a),read(b)),'[{"op":"add","path":"/items/-","value":2}]']
 ];
 export const dataBatchTools=defs.map(([id,name,sub,hint,example,fn,example2])=>({id:'batch-data-'+id,name,group:'Developer',sub,hint,example,...(example2===undefined?{}:{paired:true,example2,labelA:id==='dotenv-contract'?'Template (.env.example)':'Original JSON',labelB:id==='dotenv-contract'?'Configured .env':'Patch operations JSON'}),run(a,b){insist(typeof a==='string'&&a.length<=180000&&(example2===undefined||typeof b==='string'&&b.length<=180000),'Input exceeds the 180,000-character limit.');return json(fn(a,b));}}));
+
+dataBatchTools.push(...geoNextTools);

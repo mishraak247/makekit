@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {applyJsonPatch,compareEnv,duplicateKeys,fragmentAudit,dataBatchTools} from './data-batch.mjs';
-test('all four public tool entry points execute examples',()=>{assert.equal(dataBatchTools.length,4);for(const t of dataBatchTools)assert.doesNotThrow(()=>JSON.parse(t.run(t.example,t.example2)),t.id);});
+test('all six public tool entry points execute JSON examples',()=>{assert.equal(dataBatchTools.length,6);for(const t of dataBatchTools)assert.doesNotThrow(()=>JSON.parse(t.run(t.example,t.example2)),t.id);});
 test('duplicate JSON keys are decoded and scoped to their original object',()=>{
  assert.deepEqual(duplicateKeys('{"a/b":{"x":1,"\\u0078":2},"q":{"x":3}}'),[{pointer:'/a~1b/x',first:{line:1,column:9},duplicate:{line:1,column:15}}]);
  assert.throws(()=>duplicateKeys('{"a":}'),SyntaxError);

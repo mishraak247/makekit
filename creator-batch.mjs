@@ -1,3 +1,4 @@
+import {subtitleCreatorTools} from './subtitle-creator.mjs';
 import {creatorInspectTools} from './creator-inspect.mjs';
 import {zipSync,strToU8} from 'fflate';
 export const creatorBatchTools=[];
@@ -109,3 +110,5 @@ creatorBatchTools.push({id:'creator-similar-photos',name:'Find visually similar 
  }});
 
 creatorBatchTools.push(...creatorInspectTools);
+
+creatorBatchTools.push(...subtitleCreatorTools);
