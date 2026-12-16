@@ -1,3 +1,4 @@
+import {creatorInspectTools} from './creator-inspect.mjs';
 import {zipSync,strToU8} from 'fflate';
 export const creatorBatchTools=[];
 const I='image/png,image/jpeg,image/webp,image/bmp,.png,.jpg,.jpeg,.webp,.bmp';
@@ -106,3 +107,5 @@ creatorBatchTools.push({id:'creator-similar-photos',name:'Find visually similar 
   }
   return j({compared:fingerprints.length,possibleMatches:possibleMatches.sort((x,y)=>x.fingerprintDistance-y.fingerprintDistance),couldNotRead,note:'Review matches visually; this is not proof they are the same image.'});
  }});
+
+creatorBatchTools.push(...creatorInspectTools);
